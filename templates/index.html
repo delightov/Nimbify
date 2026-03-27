@@ -40,22 +40,6 @@
                     Загрузить трек
                 </button>
                 <input type="file" id="fileInput" accept=".mp3,.wav,.ogg,.flac,.m4a" multiple style="display:none">
-                <button class="upload-btn secondary-upload" onclick="document.getElementById('zipInput').click()">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.54 5.23L19.15 3.84a1 1 0 0 0-1.41 0l-.71.7 2.82 2.83.69-.71a1 1 0 0 0 0-1.43zM3 17.25V21h3.75L17.81 9.94l-2.82-2.83L3 17.25z"/></svg>
-                    Импорт плейлиста (.zip)
-                </button>
-                <input type="file" id="zipInput" accept=".zip" style="display:none">
-                <div class="external-import">
-                    <select id="providerSelect">
-                        <option value="spotify">Spotify export</option>
-                        <option value="yandex">Я.Музыка export</option>
-                        <option value="generic">Generic (CSV/JSON/TXT)</option>
-                    </select>
-                    <button class="upload-btn secondary-upload" onclick="document.getElementById('externalInput').click()">
-                        Импорт из других приложений
-                    </button>
-                    <input type="file" id="externalInput" accept=".json,.csv,.txt" style="display:none">
-                </div>
             </div>
         </aside>
         
@@ -82,12 +66,7 @@
                     </div>
                     
                     <div class="section-title">Все треки</div>
-                    <div class="stats-strip" id="statsStrip"></div>
-                    <div class="playlists-filter" id="playlistsFilter"></div>
                     <div class="tracks-grid" id="tracksGrid"></div>
-
-                    <div class="section-title">Недавно прослушанные</div>
-                    <div class="tracks-grid" id="recentGrid"></div>
                 </section>
                 
                 <section class="view" id="browse-view">
@@ -143,14 +122,12 @@
         </div>
         
         <div class="volume-controls">
-            <button class="ctrl-btn" id="muteBtn" title="Без звука">🔊</button>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
             <input type="range" id="volumeSlider" min="0" max="100" value="80">
-            <span class="volume-value" id="volumeValue">80%</span>
         </div>
     </div>
     
     <audio id="audioPlayer"></audio>
-    <div class="toast" id="toast"></div>
     <script src="/static/script.js"></script>
 </body>
 </html>

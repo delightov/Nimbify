@@ -10,10 +10,7 @@ let currentTrackIndex = -1;
 let isPlaying = false;
 let isShuffle = false;
 let isRepeat = false;
-let likedTracks = new Set(JSON.parse(localStorage.getItem('likedTracks') || '[]'));
-let recentTrackIds = JSON.parse(localStorage.getItem('recentTrackIds') || '[]');
-let playlists = [];
-let activePlaylist = 'all';
+let likedTracks = new Set();
 
 const audioPlayer = document.getElementById('audioPlayer');
 const playBtn = document.getElementById('playBtn');
@@ -33,128 +30,17 @@ const trackArtEl = document.getElementById('trackArt');
 const likeBtn = document.getElementById('likeBtn');
 const searchInput = document.getElementById('searchInput');
 const fileInput = document.getElementById('fileInput');
-const zipInput = document.getElementById('zipInput');
-const externalInput = document.getElementById('externalInput');
-const providerSelect = document.getElementById('providerSelect');
-const playlistsFilter = document.getElementById('playlistsFilter');
-const statsStrip = document.getElementById('statsStrip');
-const recentGrid = document.getElementById('recentGrid');
-const muteBtn = document.getElementById('muteBtn');
-const volumeValue = document.getElementById('volumeValue');
-const toastEl = document.getElementById('toast');
 let searchTimeout = null;
-let lastVolumeBeforeMute = 80;
-let toastTimeout = null;
 
 // Загрузка треков
 async function loadTracks() {
     try {
         const response = await fetch(`${API_BASE}/api/tracks`);
         tracks = await response.json();
-        renderTracks(getFilteredTracks());
+        renderTracks(tracks);
     } catch (error) {
         console.error('Ошибка загрузки треков:', error);
     }
-}
-
-async function loadPlaylists() {
-    try {
-        const response = await fetch(`${API_BASE}/api/playlists`);
-        playlists = await response.json();
-        renderPlaylists();
-    } catch (error) {
-        console.error('Ошибка загрузки плейлистов:', error);
-    }
-}
-
-async function loadStats() {
-    if (!statsStrip) return;
-    try {
-        const response = await fetch(`${API_BASE}/api/stats`);
-        const stats = await response.json();
-        const sizeMb = (stats.total_size_bytes / (1024 * 1024)).toFixed(1);
-        statsStrip.innerHTML = `
-            <span class="stat-pill">Треков: ${stats.tracks_count}</span>
-            <span class="stat-pill">Плейлистов: ${stats.playlists_count}</span>
-            <span class="stat-pill">Объём: ${sizeMb} MB</span>
-        `;
-    } catch (error) {
-        console.error('Ошибка загрузки статистики:', error);
-    }
-}
-
-function showToast(message) {
-    if (!toastEl) return;
-    toastEl.textContent = message;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 1800);
-}
-
-function persistLikes() {
-    localStorage.setItem('likedTracks', JSON.stringify(Array.from(likedTracks)));
-}
-
-function pushRecentTrack(trackId) {
-    recentTrackIds = recentTrackIds.filter(id => id !== trackId);
-    recentTrackIds.unshift(trackId);
-    recentTrackIds = recentTrackIds.slice(0, 12);
-    localStorage.setItem('recentTrackIds', JSON.stringify(recentTrackIds));
-    renderRecentTracks();
-}
-
-function renderRecentTracks() {
-    if (!recentGrid) return;
-    recentGrid.innerHTML = '';
-    const recentTracks = recentTrackIds
-        .map(id => tracks.find(t => t.id === id))
-        .filter(Boolean);
-
-    if (!recentTracks.length) {
-        recentGrid.innerHTML = '<p style="color: var(--text-secondary); grid-column: 1/-1;">Пока пусто — включи любой трек.</p>';
-        return;
-    }
-
-    recentTracks.forEach((track, index) => {
-        const card = document.createElement('div');
-        card.className = 'track-card';
-        card.innerHTML = `
-            <div class="track-art-large" data-gradient="${index % 4}">
-                ☁️
-                <div class="play-overlay">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                </div>
-            </div>
-            <div class="track-card-title">${escapeHtml(track.title)}</div>
-            <div class="track-card-artist">${escapeHtml(track.artist)}</div>
-        `;
-        card.addEventListener('click', () => playTrack(track.id));
-        recentGrid.appendChild(card);
-    });
-}
-
-function getFilteredTracks() {
-    if (activePlaylist === 'all') return tracks;
-    return tracks.filter(track => track.playlist === activePlaylist);
-}
-
-function renderPlaylists() {
-    if (!playlistsFilter) return;
-
-    playlistsFilter.innerHTML = '';
-    const chips = [{ name: 'all', label: 'Все плейлисты' }, ...playlists.map(p => ({ name: p.name, label: `${p.name} (${p.tracks_count})` }))];
-
-    chips.forEach(chipData => {
-        const chip = document.createElement('button');
-        chip.className = `playlist-chip ${activePlaylist === chipData.name ? 'active' : ''}`;
-        chip.textContent = chipData.label;
-        chip.addEventListener('click', () => {
-            activePlaylist = chipData.name;
-            renderPlaylists();
-            renderTracks(getFilteredTracks());
-        });
-        playlistsFilter.appendChild(chip);
-    });
 }
 
 // Рендеринг треков
@@ -198,18 +84,14 @@ searchInput.addEventListener('input', (e) => {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(async () => {
         if (query.length === 0) {
-            renderTracks(getFilteredTracks());
+            renderTracks(tracks);
             return;
         }
 
         try {
             const response = await fetch(`${API_BASE}/api/search?q=${encodeURIComponent(query)}`);
             const results = await response.json();
-            if (activePlaylist === 'all') {
-                renderTracks(results);
-            } else {
-                renderTracks(results.filter(track => track.playlist === activePlaylist));
-            }
+            renderTracks(results);
         } catch (error) {
             console.error('Ошибка поиска:', error);
         }
@@ -231,7 +113,6 @@ function playTrack(trackId) {
     
     updateNowPlaying(track);
     setPlaying(true);
-    pushRecentTrack(track.id);
 }
 
 // Обновление информации о треке
@@ -341,28 +222,7 @@ progressBar.addEventListener('click', (e) => {
 
 // Громкость
 volumeSlider.addEventListener('input', (e) => {
-    const value = Number(e.target.value);
-    audioPlayer.volume = value / 100;
-    volumeValue.textContent = `${value}%`;
-    muteBtn.textContent = value === 0 ? '🔈' : '🔊';
-    if (value > 0) lastVolumeBeforeMute = value;
-});
-
-muteBtn.addEventListener('click', () => {
-    const current = Number(volumeSlider.value);
-    if (current === 0) {
-        const restored = lastVolumeBeforeMute || 80;
-        volumeSlider.value = restored;
-        audioPlayer.volume = restored / 100;
-        volumeValue.textContent = `${restored}%`;
-        muteBtn.textContent = '🔊';
-    } else {
-        lastVolumeBeforeMute = current;
-        volumeSlider.value = 0;
-        audioPlayer.volume = 0;
-        volumeValue.textContent = '0%';
-        muteBtn.textContent = '🔈';
-    }
+    audioPlayer.volume = e.target.value / 100;
 });
 
 // Лайк
@@ -374,14 +234,11 @@ likeBtn.addEventListener('click', () => {
         likedTracks.delete(track.id);
         likeBtn.classList.remove('liked');
         likeBtn.textContent = '♡';
-        showToast('Удалено из избранного');
     } else {
         likedTracks.add(track.id);
         likeBtn.classList.add('liked');
         likeBtn.textContent = '❤';
-        showToast('Добавлено в избранное');
     }
-    persistLikes();
 });
 
 // Загрузка файлов
@@ -410,87 +267,7 @@ fileInput.addEventListener('change', async (e) => {
     
     // Перезагрузить список треков
     await loadTracks();
-    await loadPlaylists();
-    await loadStats();
-    renderTracks(getFilteredTracks());
-    renderRecentTracks();
     fileInput.value = '';
-});
-
-zipInput.addEventListener('change', async (e) => {
-    const zipFile = e.target.files[0];
-    if (!zipFile) return;
-
-    const playlistName = prompt('Введите название плейлиста (или оставьте пустым для имени архива):', '') || '';
-    const formData = new FormData();
-    formData.append('file', zipFile);
-    formData.append('playlist', playlistName);
-
-    try {
-        const response = await fetch(`${API_BASE}/api/upload-playlist`, {
-            method: 'POST',
-            body: formData
-        });
-
-        const result = await response.json();
-        if (!response.ok) {
-            throw new Error(result.error || 'Ошибка импорта плейлиста');
-        }
-
-        await loadTracks();
-        await loadPlaylists();
-        await loadStats();
-        activePlaylist = result.playlist || 'all';
-        renderPlaylists();
-        renderTracks(getFilteredTracks());
-        renderRecentTracks();
-        alert(`Плейлист "${result.playlist}" импортирован. Добавлено треков: ${result.count}`);
-    } catch (error) {
-        console.error('Ошибка импорта ZIP:', error);
-        alert(`Не удалось импортировать плейлист: ${error.message}`);
-    } finally {
-        zipInput.value = '';
-    }
-});
-
-externalInput.addEventListener('change', async (e) => {
-    const sourceFile = e.target.files[0];
-    if (!sourceFile) return;
-
-    const provider = providerSelect.value || 'generic';
-    const playlistName = prompt(`Название для импорта (${provider}):`, `${provider}_import`) || `${provider}_import`;
-    const formData = new FormData();
-    formData.append('file', sourceFile);
-    formData.append('provider', provider);
-    formData.append('playlist', playlistName);
-
-    try {
-        const response = await fetch(`${API_BASE}/api/import-external-playlist`, {
-            method: 'POST',
-            body: formData
-        });
-        const result = await response.json();
-        if (!response.ok) {
-            throw new Error(result.error || 'Ошибка импорта внешнего плейлиста');
-        }
-
-        await loadTracks();
-        await loadPlaylists();
-        await loadStats();
-        activePlaylist = result.playlist || 'all';
-        renderPlaylists();
-        renderTracks(getFilteredTracks());
-        renderRecentTracks();
-        alert(
-            `Импорт завершён\nПлейлист: ${result.playlist}\nСовпадений: ${result.matched_tracks}/${result.imported_rows}` +
-            (result.unmatched_tracks.length ? `\nНе найдены: ${result.unmatched_tracks.slice(0, 5).join('; ')}` : '')
-        );
-    } catch (error) {
-        console.error('Ошибка внешнего импорта:', error);
-        alert(`Ошибка импорта: ${error.message}`);
-    } finally {
-        externalInput.value = '';
-    }
 });
 
 // Навигация
@@ -526,22 +303,6 @@ audioPlayer.addEventListener('error', () => {
     console.error('Ошибка аудио-плеера: файл недоступен или поврежден');
 });
 
-document.addEventListener('keydown', (e) => {
-    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-    if (e.code === 'Space') {
-        e.preventDefault();
-        togglePlay();
-    } else if (e.code === 'ArrowRight') {
-        playNext();
-    } else if (e.code === 'ArrowLeft') {
-        playPrev();
-    }
-});
-
 // Инициализация
 audioPlayer.volume = 0.8;
-volumeValue.textContent = '80%';
-Promise.all([loadTracks(), loadPlaylists(), loadStats()]).then(() => {
-    renderTracks(getFilteredTracks());
-    renderRecentTracks();
-});
+loadTracks();

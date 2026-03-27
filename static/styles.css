@@ -116,7 +116,6 @@ body {
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
-    margin-bottom: 10px;
 }
 
 .upload-btn:hover {
@@ -127,31 +126,6 @@ body {
 .upload-btn svg {
     width: 20px;
     height: 20px;
-}
-
-.secondary-upload {
-    background: transparent;
-    color: var(--text-primary);
-    border: 1px solid var(--border);
-}
-
-.secondary-upload:hover {
-    background: var(--bg-hover);
-}
-
-.external-import {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.external-import select {
-    width: 100%;
-    background: var(--bg-tertiary);
-    color: var(--text-primary);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
 }
 
 /* Main Content */
@@ -259,51 +233,6 @@ body {
     margin: 32px 0 16px;
 }
 
-.playlists-filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 18px;
-}
-
-.stats-strip {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-}
-
-.stat-pill {
-    background: rgba(124, 199, 255, 0.14);
-    border: 1px solid rgba(158, 214, 255, 0.25);
-    border-radius: 999px;
-    padding: 6px 12px;
-    color: var(--text-primary);
-    font-size: 12px;
-}
-
-.playlist-chip {
-    padding: 8px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--bg-secondary);
-    color: var(--text-secondary);
-    cursor: pointer;
-    font-size: 13px;
-    transition: all 0.2s;
-}
-
-.playlist-chip:hover {
-    border-color: var(--accent);
-    color: var(--text-primary);
-}
-
-.playlist-chip.active {
-    background: linear-gradient(135deg, rgba(124, 199, 255, 0.22), rgba(111, 157, 255, 0.22));
-    color: var(--text-primary);
-    border-color: rgba(158, 214, 255, 0.5);
-}
-
 /* Tracks Grid */
 .tracks-grid {
     display: grid;
@@ -404,7 +333,6 @@ body {
     justify-content: space-between;
     padding: 0 24px;
     z-index: 1000;
-    gap: 20px;
 }
 
 .now-playing {
@@ -467,33 +395,26 @@ body {
     flex-direction: column;
     align-items: center;
     flex: 1;
-    max-width: 700px;
+    max-width: 600px;
 }
 
 .control-buttons {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 16px;
     margin-bottom: 8px;
 }
 
 .ctrl-btn {
-    width: 36px;
-    height: 36px;
-    background: var(--bg-tertiary);
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    color: var(--text-primary);
+    background: none;
+    border: none;
+    color: var(--text-secondary);
     cursor: pointer;
     transition: all 0.2s;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
 }
 
 .ctrl-btn:hover {
-    background: var(--bg-hover);
-    transform: translateY(-1px);
+    color: var(--text-primary);
 }
 
 .ctrl-btn.active {
@@ -501,16 +422,18 @@ body {
 }
 
 .play-btn {
-    width: 46px;
-    height: 46px;
-    background: linear-gradient(135deg, var(--accent), #b2dcff);
-    color: #061127;
-    border: none;
+    width: 40px;
+    height: 40px;
+    background: var(--text-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .play-btn:hover {
-    transform: scale(1.05) translateY(-1px);
-    color: #061127;
+    transform: scale(1.05);
+    color: #000;
 }
 
 .play-btn svg {
@@ -556,45 +479,22 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    justify-content: flex-end;
-    min-width: 220px;
+    width: 180px;
+}
+
+.volume-controls svg {
+    width: 20px;
+    height: 20px;
+    color: var(--text-secondary);
 }
 
 .volume-controls input {
-    width: 120px;
+    flex: 1;
     -webkit-appearance: none;
     height: 4px;
     background: var(--bg-tertiary);
     border-radius: 2px;
     cursor: pointer;
-}
-
-.volume-value {
-    min-width: 44px;
-    color: var(--text-secondary);
-    font-size: 13px;
-    text-align: right;
-}
-
-.toast {
-    position: fixed;
-    right: 20px;
-    bottom: 104px;
-    background: rgba(10, 16, 35, 0.95);
-    border: 1px solid var(--border);
-    color: var(--text-primary);
-    padding: 10px 14px;
-    border-radius: 10px;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: all 0.2s;
-    pointer-events: none;
-    z-index: 2000;
-}
-
-.toast.show {
-    opacity: 1;
-    transform: translateY(0);
 }
 
 .volume-controls input::-webkit-slider-thumb {
