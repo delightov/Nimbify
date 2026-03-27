@@ -82,8 +82,12 @@
                     </div>
                     
                     <div class="section-title">Все треки</div>
+                    <div class="stats-strip" id="statsStrip"></div>
                     <div class="playlists-filter" id="playlistsFilter"></div>
                     <div class="tracks-grid" id="tracksGrid"></div>
+
+                    <div class="section-title">Недавно прослушанные</div>
+                    <div class="tracks-grid" id="recentGrid"></div>
                 </section>
                 
                 <section class="view" id="browse-view">
@@ -146,6 +150,7 @@
     </div>
     
     <audio id="audioPlayer"></audio>
+    <div class="toast" id="toast"></div>
     <script src="/static/script.js"></script>
 </body>
 </html>

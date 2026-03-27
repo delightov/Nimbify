@@ -266,6 +266,22 @@ body {
     margin-bottom: 18px;
 }
 
+.stats-strip {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.stat-pill {
+    background: rgba(124, 199, 255, 0.14);
+    border: 1px solid rgba(158, 214, 255, 0.25);
+    border-radius: 999px;
+    padding: 6px 12px;
+    color: var(--text-primary);
+    font-size: 12px;
+}
+
 .playlist-chip {
     padding: 8px 12px;
     border-radius: 999px;
@@ -558,6 +574,27 @@ body {
     color: var(--text-secondary);
     font-size: 13px;
     text-align: right;
+}
+
+.toast {
+    position: fixed;
+    right: 20px;
+    bottom: 104px;
+    background: rgba(10, 16, 35, 0.95);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 10px 14px;
+    border-radius: 10px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s;
+    pointer-events: none;
+    z-index: 2000;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 .volume-controls input::-webkit-slider-thumb {

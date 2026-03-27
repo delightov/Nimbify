@@ -248,6 +248,17 @@ def get_playlists():
     ]
     return jsonify(result)
 
+@app.route('/api/stats', methods=['GET'])
+def get_stats():
+    scan_music_folder()
+    playlists = {track['playlist'] for track in tracks_db}
+    total_size = sum(track['size'] for track in tracks_db)
+    return jsonify({
+        'tracks_count': len(tracks_db),
+        'playlists_count': len(playlists),
+        'total_size_bytes': total_size
+    })
+
 @app.route('/api/import-external-playlist', methods=['POST'])
 def import_external_playlist():
     provider = request.form.get('provider', 'generic').strip().lower()
@@ -315,6 +326,8 @@ def too_large(_):
 @app.route('/api/search', methods=['GET'])
 def search_tracks():
     query = request.args.get('q', '').lower()
+    limit = request.args.get('limit', type=int) or 100
+    limit = max(1, min(limit, 500))
     scan_music_folder()
     
     results = [
@@ -324,7 +337,7 @@ def search_tracks():
         or query in track['playlist'].lower()
     ]
     
-    return jsonify(results)
+    return jsonify(results[:limit])
 
 if __name__ == '__main__':
     os.makedirs(MUSIC_FOLDER, exist_ok=True)
