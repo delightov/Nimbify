@@ -4,6 +4,9 @@ Nimbify Music Server - полноценный музыкальный стрим�
 """
 import os
 import zipfile
+import json
+import csv
+import shutil
 from flask import Flask, render_template, jsonify, request, send_file
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
@@ -21,6 +24,9 @@ ALLOWED_EXTENSIONS = {'mp3', 'wav', 'ogg', 'flac', 'm4a'}
 
 # База данных треков (в памяти, для продакшена используйте SQLite/PostgreSQL)
 tracks_db = []
+
+def normalize_text(value):
+    return ' '.join(value.lower().replace('_', ' ').replace('-', ' ').split())
 
 def get_track_id(filename):
     return hashlib.md5(filename.encode()).hexdigest()[:12]
@@ -70,6 +76,62 @@ def scan_music_folder():
                 'size': file_size,
                 'url': f'/api/music/{relpath}'
             })
+
+def parse_external_playlist(file_storage):
+    filename = file_storage.filename.lower()
+    raw_bytes = file_storage.read()
+    text = raw_bytes.decode('utf-8', errors='ignore')
+    file_storage.stream.seek(0)
+
+    tracks = []
+    if filename.endswith('.json'):
+        data = json.loads(text or '{}')
+        if isinstance(data, dict):
+            candidates = data.get('tracks') or data.get('items') or []
+        elif isinstance(data, list):
+            candidates = data
+        else:
+            candidates = []
+
+        for item in candidates:
+            if isinstance(item, dict):
+                artist = item.get('artist') or item.get('artists') or ''
+                if isinstance(artist, list):
+                    artist = ', '.join(str(a) for a in artist)
+                title = item.get('title') or item.get('name') or ''
+                line = f"{artist} - {title}".strip(' -')
+                if line:
+                    tracks.append(line)
+            elif isinstance(item, str) and item.strip():
+                tracks.append(item.strip())
+    elif filename.endswith('.csv'):
+        reader = csv.DictReader(text.splitlines())
+        for row in reader:
+            artist = row.get('artist') or row.get('artists') or row.get('исполнитель') or ''
+            title = row.get('title') or row.get('name') or row.get('track') or row.get('трек') or ''
+            line = f"{artist} - {title}".strip(' -')
+            if line:
+                tracks.append(line)
+    else:
+        for line in text.splitlines():
+            line = line.strip()
+            if line and not line.startswith('#'):
+                tracks.append(line)
+
+    # убираем дубликаты, сохраняя порядок
+    deduped = list(dict.fromkeys(tracks))
+    return deduped
+
+def find_matching_track(query, all_tracks):
+    q = normalize_text(query)
+    if not q:
+        return None
+
+    for track in all_tracks:
+        full = normalize_text(f"{track['artist']} {track['title']}")
+        if q in full or full in q:
+            return track
+    return None
 
 @app.route('/')
 def index():
@@ -185,6 +247,66 @@ def get_playlists():
         for name, count in sorted(playlists.items(), key=lambda x: x[0].lower())
     ]
     return jsonify(result)
+
+@app.route('/api/import-external-playlist', methods=['POST'])
+def import_external_playlist():
+    provider = request.form.get('provider', 'generic').strip().lower()
+    playlist_name = secure_filename(request.form.get('playlist', '').strip())
+    if not playlist_name:
+        playlist_name = f"{provider}_import"
+
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file provided'}), 400
+
+    source_file = request.files['file']
+    if source_file.filename == '':
+        return jsonify({'error': 'No file selected'}), 400
+
+    allowed_ext = ('.json', '.csv', '.txt')
+    if not source_file.filename.lower().endswith(allowed_ext):
+        return jsonify({'error': 'Only .json, .csv, .txt are supported'}), 400
+
+    try:
+        imported_queries = parse_external_playlist(source_file)
+    except Exception as exc:
+        return jsonify({'error': f'Failed to parse playlist file: {exc}'}), 400
+
+    scan_music_folder()
+    target_dir = os.path.join(MUSIC_FOLDER, playlist_name)
+    os.makedirs(target_dir, exist_ok=True)
+
+    matched = 0
+    unmatched = []
+    copied_tracks = []
+
+    for query in imported_queries:
+        track = find_matching_track(query, tracks_db)
+        if not track:
+            unmatched.append(query)
+            continue
+
+        source_path = os.path.join(MUSIC_FOLDER, track['filename'])
+        filename = secure_filename(os.path.basename(track['filename']))
+        destination = os.path.join(target_dir, filename)
+        if not os.path.exists(source_path):
+            unmatched.append(query)
+            continue
+
+        if not os.path.exists(destination):
+            shutil.copy2(source_path, destination)
+        matched += 1
+        copied_tracks.append(filename)
+
+    scan_music_folder()
+    return jsonify({
+        'success': True,
+        'provider': provider,
+        'playlist': playlist_name,
+        'imported_rows': len(imported_queries),
+        'matched_tracks': matched,
+        'unmatched_tracks': unmatched[:30],
+        'copied_tracks': copied_tracks[:50]
+    })
 
 @app.errorhandler(413)
 def too_large(_):

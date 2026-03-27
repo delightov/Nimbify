@@ -139,6 +139,21 @@ body {
     background: var(--bg-hover);
 }
 
+.external-import {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.external-import select {
+    width: 100%;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
 /* Main Content */
 .main-content {
     flex: 1;
@@ -373,6 +388,7 @@ body {
     justify-content: space-between;
     padding: 0 24px;
     z-index: 1000;
+    gap: 20px;
 }
 
 .now-playing {
@@ -435,26 +451,33 @@ body {
     flex-direction: column;
     align-items: center;
     flex: 1;
-    max-width: 600px;
+    max-width: 700px;
 }
 
 .control-buttons {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 10px;
     margin-bottom: 8px;
 }
 
 .ctrl-btn {
-    background: none;
-    border: none;
-    color: var(--text-secondary);
+    width: 36px;
+    height: 36px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--text-primary);
     cursor: pointer;
     transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .ctrl-btn:hover {
-    color: var(--text-primary);
+    background: var(--bg-hover);
+    transform: translateY(-1px);
 }
 
 .ctrl-btn.active {
@@ -462,18 +485,16 @@ body {
 }
 
 .play-btn {
-    width: 40px;
-    height: 40px;
-    background: var(--text-primary);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 46px;
+    height: 46px;
+    background: linear-gradient(135deg, var(--accent), #b2dcff);
+    color: #061127;
+    border: none;
 }
 
 .play-btn:hover {
-    transform: scale(1.05);
-    color: #000;
+    transform: scale(1.05) translateY(-1px);
+    color: #061127;
 }
 
 .play-btn svg {
@@ -519,22 +540,24 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    width: 180px;
-}
-
-.volume-controls svg {
-    width: 20px;
-    height: 20px;
-    color: var(--text-secondary);
+    justify-content: flex-end;
+    min-width: 220px;
 }
 
 .volume-controls input {
-    flex: 1;
+    width: 120px;
     -webkit-appearance: none;
     height: 4px;
     background: var(--bg-tertiary);
     border-radius: 2px;
     cursor: pointer;
+}
+
+.volume-value {
+    min-width: 44px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    text-align: right;
 }
 
 .volume-controls input::-webkit-slider-thumb {

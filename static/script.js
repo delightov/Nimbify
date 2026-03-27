@@ -33,8 +33,13 @@ const likeBtn = document.getElementById('likeBtn');
 const searchInput = document.getElementById('searchInput');
 const fileInput = document.getElementById('fileInput');
 const zipInput = document.getElementById('zipInput');
+const externalInput = document.getElementById('externalInput');
+const providerSelect = document.getElementById('providerSelect');
 const playlistsFilter = document.getElementById('playlistsFilter');
+const muteBtn = document.getElementById('muteBtn');
+const volumeValue = document.getElementById('volumeValue');
 let searchTimeout = null;
+let lastVolumeBeforeMute = 80;
 
 // Загрузка треков
 async function loadTracks() {
@@ -264,7 +269,28 @@ progressBar.addEventListener('click', (e) => {
 
 // Громкость
 volumeSlider.addEventListener('input', (e) => {
-    audioPlayer.volume = e.target.value / 100;
+    const value = Number(e.target.value);
+    audioPlayer.volume = value / 100;
+    volumeValue.textContent = `${value}%`;
+    muteBtn.textContent = value === 0 ? '🔈' : '🔊';
+    if (value > 0) lastVolumeBeforeMute = value;
+});
+
+muteBtn.addEventListener('click', () => {
+    const current = Number(volumeSlider.value);
+    if (current === 0) {
+        const restored = lastVolumeBeforeMute || 80;
+        volumeSlider.value = restored;
+        audioPlayer.volume = restored / 100;
+        volumeValue.textContent = `${restored}%`;
+        muteBtn.textContent = '🔊';
+    } else {
+        lastVolumeBeforeMute = current;
+        volumeSlider.value = 0;
+        audioPlayer.volume = 0;
+        volumeValue.textContent = '0%';
+        muteBtn.textContent = '🔈';
+    }
 });
 
 // Лайк
@@ -348,6 +374,44 @@ zipInput.addEventListener('change', async (e) => {
     }
 });
 
+externalInput.addEventListener('change', async (e) => {
+    const sourceFile = e.target.files[0];
+    if (!sourceFile) return;
+
+    const provider = providerSelect.value || 'generic';
+    const playlistName = prompt(`Название для импорта (${provider}):`, `${provider}_import`) || `${provider}_import`;
+    const formData = new FormData();
+    formData.append('file', sourceFile);
+    formData.append('provider', provider);
+    formData.append('playlist', playlistName);
+
+    try {
+        const response = await fetch(`${API_BASE}/api/import-external-playlist`, {
+            method: 'POST',
+            body: formData
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || 'Ошибка импорта внешнего плейлиста');
+        }
+
+        await loadTracks();
+        await loadPlaylists();
+        activePlaylist = result.playlist || 'all';
+        renderPlaylists();
+        renderTracks(getFilteredTracks());
+        alert(
+            `Импорт завершён\nПлейлист: ${result.playlist}\nСовпадений: ${result.matched_tracks}/${result.imported_rows}` +
+            (result.unmatched_tracks.length ? `\nНе найдены: ${result.unmatched_tracks.slice(0, 5).join('; ')}` : '')
+        );
+    } catch (error) {
+        console.error('Ошибка внешнего импорта:', error);
+        alert(`Ошибка импорта: ${error.message}`);
+    } finally {
+        externalInput.value = '';
+    }
+});
+
 // Навигация
 document.querySelectorAll('.nav-item').forEach(item => {
     item.addEventListener('click', (e) => {
@@ -383,6 +447,7 @@ audioPlayer.addEventListener('error', () => {
 
 // Инициализация
 audioPlayer.volume = 0.8;
+volumeValue.textContent = '80%';
 Promise.all([loadTracks(), loadPlaylists()]).then(() => {
     renderTracks(getFilteredTracks());
 });
