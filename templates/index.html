@@ -1,0 +1,553 @@
+<!-- SR — SteelRework AI | steelrework.ru -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0b0f0e">
+    <meta name="color-scheme" content="dark">
+    <title>Nimbify — Твоя музыка</title>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <link rel="shortcut icon" type="image/ico" href="/static/favicon.ico">
+    <link rel="preload" href="/static/cards/Onest-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="/static/cards/Onest-Bold.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme view-home">
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.2S4.7 15.6 3.1 11.2A4.7 4.7 0 0 1 12 7.3a4.7 4.7 0 0 1 8.9 3.9c-1.6 4.4-8.9 9-8.9 9z"/></symbol>
+        <symbol id="i-playlist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h10.5M4 12h10.5M4 17.5h6.5"/><path d="M17.5 6v9.4"/><circle cx="15.5" cy="17.6" r="2.4"/></symbol>
+        <symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10m0 0 3.4-3.4M12 13.5 8.6 10.1"/><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V4m0 0 3.4 3.4M12 4 8.6 7.4"/><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.6 4.6"/></symbol>
+        <symbol id="i-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h3.2c1.5 0 2.5.8 3.4 2l4.8 6.9c.9 1.2 1.9 2 3.4 2H21"/><path d="m18 4.5 3 2.9-3 3"/><path d="M3 17.5h3.2c1.5 0 2.5-.8 3.4-2"/><path d="M13.6 8.5c.9-1.2 1.9-2 3.4-2H21"/><path d="m18 13.4 3 2.9-3 3"/></symbol>
+        <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V7.5A2.5 2.5 0 0 1 6.5 5H19"/><path d="m16.2 2.2 2.8 2.8-2.8 2.8"/><path d="M20 15v1.5A2.5 2.5 0 0 1 17.5 19H5"/><path d="m7.8 21.8-2.8-2.8 2.8-2.8"/></symbol>
+        <symbol id="i-repeat-one" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V7.5A2.5 2.5 0 0 1 6.5 5H19"/><path d="m16.2 2.2 2.8 2.8-2.8 2.8"/><path d="M20 15v1.5A2.5 2.5 0 0 1 17.5 19H5"/><path d="m7.8 21.8-2.8-2.8 2.8-2.8"/><path d="M11.2 10.4h1.2v3.2"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.6 20.2a7.6 7.6 0 0 1 14.8 0"/></symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.3 14.7a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+        <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><rect x="4.6" y="5.2" width="2.2" height="13.6" rx="1.1"/><path d="M19.4 5.6v12.8c0 .9-1 1.4-1.7.9l-8.3-6.4a1.1 1.1 0 0 1 0-1.8l8.3-6.4c.7-.5 1.7 0 1.7.9z"/></symbol>
+        <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><rect x="17.2" y="5.2" width="2.2" height="13.6" rx="1.1"/><path d="M4.6 5.6v12.8c0 .9 1 1.4 1.7.9l8.3-6.4a1.1 1.1 0 0 0 0-1.8L6.3 4.7c-.7-.5-1.7 0-1.7.9z"/></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8.2 5.4v13.2c0 1 1.1 1.5 1.9 1l10-6.6a1.2 1.2 0 0 0 0-2l-10-6.6c-.8-.5-1.9 0-1.9 1z"/></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.6" y="5" width="3.9" height="14" rx="1.2"/><rect x="13.5" y="5" width="3.9" height="14" rx="1.2"/></symbol>
+        <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.2L12 5.5v13L7.2 14.6H4z"/><path d="M15.4 9.2a4.2 4.2 0 0 1 0 5.6"/><path d="M18 6.6a8.1 8.1 0 0 1 0 10.8"/></symbol>
+        <symbol id="i-volume-low" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.2L12 5.5v13L7.2 14.6H4z"/><path d="M15.4 9.2a4.2 4.2 0 0 1 0 5.6"/></symbol>
+        <symbol id="i-volume-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.2L12 5.5v13L7.2 14.6H4z"/><path d="m15.5 9.5 5 5m0-5-5 5"/></symbol>
+        <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.6" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.4" r="1.7"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3.2 19.2h17.6z"/><path d="M12 9.5v4.2M12 16.8v.1"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></symbol>
+        <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 13.6a4.2 4.2 0 0 0 5.9 0l2.4-2.4a4.2 4.2 0 0 0-5.9-5.9l-1.3 1.3"/><path d="M13.6 10.4a4.2 4.2 0 0 0-5.9 0l-2.4 2.4a4.2 4.2 0 0 0 5.9 5.9l1.3-1.3"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 10.8v5.4M12 7.6v.1"/></symbol>
+        <symbol id="i-disc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 6.9h14.8"/><path d="M9.6 6.9V5.5A1.4 1.4 0 0 1 11 4.1h2a1.4 1.4 0 0 1 1.4 1.4v1.4"/><path d="m6.9 6.9.9 12.1a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.9-12.1"/><path d="M10.4 10.7v5.6M13.6 10.7v5.6"/></symbol>
+        <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 5a1.8 1.8 0 0 1 1.8-1.8h7.7L19.8 8.4V19a1.8 1.8 0 0 1-1.8 1.8H7A1.8 1.8 0 0 1 5.2 19z"/><path d="M8.6 3.2v5h6v-5"/><rect x="8.4" y="13" width="7.2" height="5.6" rx="0.9"/></symbol>
+    </svg>
+
+    <a class="skip-link" href="#contentView">Перейти к содержимому</a>
+
+
+    <!-- Login Gate — blocks access until authenticated -->
+    <div id="loginGate" class="login-gate">
+        <div class="login-gate-card">
+            <div id="gateLogoContainer" class="gate-logo" aria-hidden="true">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" width="46" height="46">
+                    <circle cx="24" cy="24" r="22.4" fill="#0d1210" stroke="#e08a4e" stroke-width="1.3" opacity="0.95"/>
+                    <circle cx="24" cy="24" r="17.6" fill="none" stroke="rgba(242,238,228,0.14)" stroke-width="1"/>
+                    <path d="M16 31 V17 L32 31 V17" stroke="#f2eee4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="24" cy="24" r="1.6" fill="#e08a4e"/>
+                </svg>
+            </div>
+            <p class="gate-eyebrow">Твоя фонотека</p>
+            <h1 id="gateTitle" class="gate-title">Nimbify</h1>
+
+            <!-- Login Form -->
+            <div id="gateLoginForm" class="gate-form" style="display:flex;">
+                <p class="gate-lead">Войди, чтобы слушать музыку.</p>
+                <input type="text" id="gateUsername" class="gate-field" aria-label="Имя пользователя" placeholder="Имя пользователя" autocomplete="username">
+                <input type="password" id="gatePassword" class="gate-field" aria-label="Пароль" placeholder="Пароль" autocomplete="current-password">
+                <button id="gateLoginBtn" class="gate-submit" type="button">Войти</button>
+                <div id="gateLoginError" class="gate-error" style="display:none;"></div>
+                <p class="gate-switch">Нет аккаунта? <a href="#" id="gateToRegister" class="gate-link">Зарегистрируйся</a></p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="gateRegisterForm" class="gate-form" style="display:none;flex-direction:column;">
+                <p class="gate-lead">Создай аккаунт за десять секунд.</p>
+                <input type="text" id="gateRegUsername" class="gate-field" aria-label="Имя пользователя" placeholder="Имя пользователя" autocomplete="username">
+                <input type="password" id="gateRegPassword" class="gate-field" aria-label="Пароль (минимум 4 символа)" placeholder="Пароль (мин. 4 символа)" autocomplete="new-password">
+                <input type="password" id="gateRegPasswordConfirm" class="gate-field" aria-label="Повторите пароль" placeholder="Повтори пароль" autocomplete="new-password">
+                <button id="gateRegisterBtn" class="gate-submit" type="button">Создать аккаунт</button>
+                <div id="gateRegisterError" class="gate-error" style="display:none;"></div>
+                <p class="gate-switch">Уже есть аккаунт? <a href="#" id="gateToLogin" class="gate-link">Войти</a></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" style="display:none;">
+        <!-- Мобильный overlay для sidebar -->
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <!-- Боковая панель -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-symbol" id="logoContainer" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="24" cy="24" r="22.4" fill="#0d1210" stroke="#e08a4e" stroke-width="1.3" opacity="0.95"/>
+                        <circle cx="24" cy="24" r="17.6" fill="none" stroke="rgba(242,238,228,0.14)" stroke-width="1"/>
+                        <path d="M16 31 V17 L32 31 V17" stroke="#f2eee4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="24" cy="24" r="1.6" fill="#e08a4e"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-name">Nimbify</span>
+                    <span class="logo-tagline">Твоя музыка</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu" aria-label="Основная навигация">
+                <a href="#" class="nav-item active" data-view="home">
+                    <span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-home"/></svg></span>
+                    <span>Главная</span>
+                </a>
+                <a href="#" class="nav-item" data-view="favorites">
+                    <span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></span>
+                    <span>Любимые</span>
+                </a>
+                <a href="#" class="nav-item" data-view="playlists">
+                    <span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-playlist"/></svg></span>
+                    <span>Плейлисты</span>
+                </a>
+                <a href="#" class="nav-item" data-view="import">
+                    <span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-import"/></svg></span>
+                    <span>Импорт</span>
+                </a>
+                <a href="#" class="nav-item" data-view="upload">
+                    <span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-upload"/></svg></span>
+                    <span>Загрузить</span>
+                </a>
+            </nav>
+            
+
+            <div id="nowPlayingWidget" class="now-playing-widget hidden">
+                <div class="now-playing-header">
+                    <span>Сейчас играет</span>
+                    <span id="nowPlayingPlatform">Локально</span>
+                </div>
+                <div class="now-playing-row">
+                    <img id="nowPlayingCover" alt="" class="np-cover">
+                    <div class="now-playing-meta">
+                        <div id="nowPlayingTitle" class="np-title">—</div>
+                        <div id="nowPlayingArtist" class="np-artist">—</div>
+                    </div>
+                </div>
+                <div class="np-progress"><span id="nowPlayingProgressBar"></span></div>
+                <div class="now-playing-actions">
+                    <button id="nowPlayingCardBtn" class="np-card-btn" type="button">Карточка</button>
+                    <a id="nowPlayingLink" class="np-link-btn hidden" href="#" target="_blank" rel="noopener">Открыть</a>
+                    <button id="nowPlayingSettingsBtn" class="np-card-btn" type="button" title="Подключения" aria-label="Подключения"><svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg></button>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-value" id="totalTracks">0</span>
+                    <span class="stat-label">Треков</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="likedCount">0</span>
+                    <span class="stat-label">Лайков</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="playlistsCount">0</span>
+                    <span class="stat-label">Плейлистов</span>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Основной контент -->
+        <main class="main-content">
+            <header class="top-bar">
+                <button id="mobileMenuBtn" class="mobile-menu-btn" title="Меню" aria-label="Открыть меню">
+                    <span></span><span></span><span></span>
+                </button>
+                <div class="search-container">
+                    <div class="search-input-wrap">
+                        <svg class="icon search-field-icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+                        <input type="text" id="searchInput" placeholder="Поиск по коллекции" class="search-input" aria-label="Поиск по коллекции">
+                    </div>
+                </div>
+                <div class="user-actions">
+                    <button id="shuffleBtn" class="action-btn" title="Перемешать" aria-label="Перемешать"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shuffle"/></svg></button>
+                    <button id="repeatBtn" class="action-btn" title="Повтор" aria-label="Повтор"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-repeat"/></svg></button>
+                    <button id="authBtn" class="action-btn" title="Войти" aria-label="Аккаунт"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg></button>
+                </div>
+            </header>
+            
+            <div class="content-view" id="contentView" tabindex="-1">
+                <div class="tracks-container" id="homeView">
+                    <div class="search-section-top">
+                        <div class="search-form-expanded" role="search">
+                            <div class="search-input-wrap-main">
+                                <svg class="icon search-field-icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+                                <input type="text" id="searchInputMain" placeholder="Поиск музыки, артистов, альбомов…" class="search-input-main" aria-label="Поиск музыки, артистов, альбомов">
+                            </div>
+                            <div class="search-tabs-inline" id="searchTabsInline" role="tablist" aria-label="Тип поиска">
+                                <button class="search-tab-inline active" data-search-tab="all" role="tab" aria-selected="true">Всё</button>
+                                <button class="search-tab-inline" data-search-tab="local" role="tab" aria-selected="false">Моя музыка</button>
+                                <button class="search-tab-inline" data-search-tab="artists" role="tab" aria-selected="false">Артисты</button>
+                                <button class="search-tab-inline" data-search-tab="tracks" role="tab" aria-selected="false">Треки</button>
+                                <button class="search-tab-inline" data-search-tab="albums" role="tab" aria-selected="false">Альбомы</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="search-results-section hidden" id="searchResultsSection">
+                        <div class="tracks-header search-header-row">
+                            <h2 id="searchResultsTitle">Результаты поиска</h2>
+                            <span class="tracks-count" id="searchResultsCount"></span>
+                        </div>
+                        <div class="search-results" id="searchResults"></div>
+                    </div>
+
+                    <div class="home-content-section" id="homeContentSection">
+                        <!-- Hero -->
+                        <div class="home-hero">
+                            <div class="hero-copy">
+                                <p class="hero-eyebrow">Сейчас в фонотеке</p>
+                                <h1 id="greetingText">Добро пожаловать в Nimbify</h1>
+                                <p id="greetingSubtext" class="hero-sub">Твоя музыка. Твои правила.</p>
+                                <div class="home-hero-stats" id="homeHeroStats">
+                                    <button class="hero-stat" id="heroStatTracks" title="Вся коллекция"><b>0</b><span>треков</span></button>
+                                    <button class="hero-stat" id="heroStatLikes" title="Избранное"><b>0</b><span>избранных</span></button>
+                                    <button class="hero-stat" id="heroStatPlaylists" title="Плейлисты"><b>0</b><span>плейлистов</span></button>
+                                    <button class="hero-stat" id="heroStatHours" title="Часов музыки"><b>0</b><span>часов</span></button>
+                                </div>
+                            </div>
+                            <div class="hero-vinyl" aria-hidden="true">
+                                <span class="vinyl-halo"></span>
+                                <span class="vinyl-disc">
+                                    <span class="vinyl-label"></span>
+                                </span>
+                                <span class="vinyl-caption">Nimbify · Side A · 33⅓</span>
+                            </div>
+                        </div>
+
+                        <!-- Новинки недели (из Deezer/iTunes) -->
+                        <div class="home-section" id="newReleasesSection">
+                            <div class="home-section-header">
+                                <h3>Новинки этой недели</h3>
+                                <button class="view-all-link" id="refreshReleasesBtn">Обновить</button>
+                            </div>
+                            <div class="releases-scroll" id="newReleasesTracks">
+                                <div class="loading">Загрузка новинок...</div>
+                            </div>
+                            <p class="releases-note hidden" id="newReleasesNote"></p>
+                        </div>
+
+                        <!-- Рекомендации -->
+                        <div class="home-section" id="recommendationsSection" style="display:none;">
+                            <div class="home-section-header">
+                                <h3>Рекомендации для тебя</h3>
+                                <button class="view-all-link" id="refreshRecsBtn">Обновить</button>
+                            </div>
+                            <div class="releases-scroll" id="recommendationTracks"></div>
+                            <p class="releases-note" id="recommendationsHint"></p>
+                        </div>
+
+                        <!-- Недавно добавленные -->
+                        <div class="home-section" id="recentSection">
+                            <div class="home-section-header"><h3>Недавно добавленные</h3></div>
+                            <div class="releases-scroll" id="recentTracks"></div>
+                        </div>
+
+                        <!-- Избранное -->
+                        <div class="home-section" id="favoritesSection" style="display:none;">
+                            <div class="home-section-header">
+                                <h3>Избранное</h3>
+                                <button class="view-all-link" id="favViewAllBtn">Смотреть все</button>
+                            </div>
+                            <div class="releases-scroll" id="favoriteTracks"></div>
+                        </div>
+
+                        <!-- Топ треки -->
+                        <div class="home-section" id="topSection">
+                            <div class="home-section-header"><h3>Самые прослушиваемые</h3></div>
+                            <div class="releases-scroll" id="topTracks"></div>
+                        </div>
+
+                        <!-- Полная коллекция -->
+                        <div class="tracks-library-section" id="tracksLibrarySection">
+                            <div class="tracks-header">
+                                <h2 id="viewTitle">Вся коллекция</h2>
+                                <span class="tracks-count" id="tracksCount">0 треков</span>
+                            </div>
+                            <div class="tracks-list" id="tracksList">
+                                <div class="loading">Загрузка...</div>
+                            </div>
+                        </div>
+                    </div>                </div>
+                
+                <div class="tracks-container hidden" id="favoritesView">
+                    <div class="tracks-header">
+                        <h2>Любимые треки</h2>
+                        <span class="tracks-count" id="favoritesCount">0 треков</span>
+                    </div>
+                    <div class="tracks-list" id="favoritesList"></div>
+                </div>
+                
+                <div class="tracks-container hidden" id="playlistsView">
+                    <div class="tracks-header">
+                        <h2>Мои плейлисты</h2>
+                        <button class="create-playlist-btn" id="createPlaylistBtn">+ Создать</button>
+                    </div>
+                    <div class="playlists-grid" id="playlistsGrid"></div>
+                </div>
+                
+                <div class="import-container hidden" id="importView">
+                    <h2>Импорт плейлиста</h2>
+                    
+                    <!-- M3U File Import -->
+                    <div class="import-section">
+                        <h3>Импорт из M3U файла</h3>
+                        <p>Загрузи M3U/M3U8 файл плейлиста</p>
+                        <div class="import-form">
+                            <input type="text" id="m3uName" placeholder="Название плейлиста (необязательно)" class="import-input">
+                            <div class="m3u-drop-zone" id="m3uDropZone">
+                                <span class="upload-icon"><svg class="icon icon-lg" aria-hidden="true" focusable="false"><use href="#i-playlist"/></svg></span>
+                                <p>Перетащи M3U файл сюда или</p>
+                                <input type="file" id="m3uFileInput" accept=".m3u,.m3u8,.pls,.txt" hidden>
+                                <button class="upload-btn" id="m3uFileBtn">Выбрать файл</button>
+                            </div>
+                            <div class="upload-progress hidden" id="m3uUploadProgress">
+                                <div class="progress-bar"><div class="progress-fill" id="m3uProgressFill"></div></div>
+                                <p id="m3uStatus">Загрузка...</p>
+                            </div>
+                            <button class="import-btn" id="m3uImportBtn">Импортировать M3U</button>
+                        </div>
+                    </div>
+                    
+                    <div class="import-divider"><span>или</span></div>
+                    
+                    <!-- URL Import -->
+                    <div class="import-section">
+                        <h3>Импорт по ссылке</h3>
+                        <p>Вставь ссылку на плейлист из Spotify, Apple Music или Яндекс.Музыки</p>
+                        <p style="font-size:0.8rem;opacity:0.6;margin-top:4px;">Spotify и Apple Music могут не отдать треки без авторизации. Для надёжного импорта используй M3U файл.</p>
+                        <div class="import-form">
+                            <input type="text" id="importUrl" placeholder="https://open.spotify.com/playlist/..." class="import-input">
+                            <input type="text" id="importName" placeholder="Название плейлиста" class="import-input">
+                            <button class="import-btn" id="importBtn">Импортировать по ссылке</button>
+                        </div>
+                        <div class="import-services">
+                            <div class="service-badge spotify">Spotify</div>
+                            <div class="service-badge apple">Apple Music</div>
+                            <div class="service-badge yandex">Яндекс.Музыка</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="upload-view hidden" id="uploadView">
+                    <!-- Content rendered dynamically by renderUploadView() based on user role -->
+                    <div class="upload-view-content">
+                        <h2>Загрузка / Заявки</h2>
+                        <p style="color:var(--text-muted);">Загрузка...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Плеер -->
+        <footer class="player-bar">
+            <div class="player-left">
+                <div class="track-art" id="trackArt">
+                    <span aria-hidden="true">♫</span>
+                </div>
+                <div class="track-details">
+                    <div class="track-title" id="trackTitle">Выберите трек</div>
+                    <div class="track-artist" id="trackArtist">—</div>
+                </div>
+                <button class="like-btn" id="likeBtn" title="В избранное" aria-label="В избранное"><span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></span></button>
+            </div>
+            
+            <div class="player-center">
+                <div class="player-controls">
+                    <button class="control-btn" id="prevBtn" title="Предыдущий" aria-label="Предыдущий трек"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-prev"/></svg></button>
+                    <button class="control-btn play-btn" id="playBtn" title="Воспроизвести" aria-label="Воспроизвести"><span id="playIcon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg></span></button>
+                    <button class="control-btn" id="nextBtn" title="Следующий" aria-label="Следующий трек"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-next"/></svg></button>
+                </div>
+                <div class="progress-container">
+                    <span class="time-current" id="currentTime">0:00</span>
+                    <div class="progress-bar-wrapper" id="progressBarWrapper" role="slider" aria-label="Позиция трека" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                        <div class="progress-bar-track"><div class="progress-bar-fill" id="progressBarFill"></div></div>
+                    </div>
+                    <span class="time-total" id="totalTime">0:00</span>
+                </div>
+            </div>
+            
+            <div class="player-right">
+                <button class="volume-btn" id="volumeBtn" title="Звук" aria-label="Звук"><span id="volumeIcon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-volume"/></svg></span></button>
+                <input type="range" id="volumeSlider" min="0" max="100" value="80" class="volume-slider" aria-label="Громкость">
+                <div class="visualizer" id="visualizer"><canvas id="visualizerCanvas"></canvas></div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Контекстное меню -->
+    <div class="context-menu" id="contextMenu" role="menu">
+        <div class="context-menu-item" data-action="play" role="menuitem"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg> Воспроизвести</div>
+        <div class="context-menu-item" data-action="play-next" role="menuitem"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-next"/></svg> Следующим</div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-action="add-playlist" role="menuitem"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-playlist"/></svg> Добавить в плейлист</div>
+        <div class="context-menu-item" data-action="download" role="menuitem"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg> Скачать трек</div>
+        <div class="context-menu-item" data-action="copy-link" role="menuitem"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-link"/></svg> Копировать ссылку</div>
+        <div class="context-menu-item" data-action="info" role="menuitem"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg> Информация</div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-action="like" role="menuitem"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg> <span class="like-text">В избранное</span></div>
+    </div>
+    
+    <!-- Модальное окно плейлистов -->
+    <div class="modal-overlay hidden" id="playlistModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Добавить в плейлист</h3>
+                <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body" id="playlistModalBody"></div>
+            <div class="modal-footer">
+                <button class="create-new-playlist" id="createNewPlaylist">+ Новый плейлист</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно просмотра плейлиста -->
+    <div class="modal-overlay hidden" id="playlistViewModal">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3 id="playlistViewTitle">Плейлист</h3>
+                <button class="modal-close" id="playlistViewModalClose" type="button" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body" id="playlistViewBody"></div>
+            <div class="modal-footer">
+                <button class="delete-playlist-btn" id="deletePlaylistBtn">Удалить плейлист</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notifications" id="notifications" role="status" aria-live="polite"></div>
+    <audio id="audioPlayer" crossorigin="anonymous"></audio>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay hidden" id="authModal">
+        <div class="modal auth-modal">
+            <div class="modal-header">
+                <h3 id="authModalTitle">Вход</h3>
+                <button class="modal-close" id="authModalClose" type="button" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <div class="auth-form">
+                        <input type="text" id="loginUsername" placeholder="Имя пользователя" class="auth-input" autocomplete="username">
+                        <input type="password" id="loginPassword" placeholder="Пароль" class="auth-input" autocomplete="current-password">
+                        <button class="auth-submit-btn" id="loginBtn">Войти</button>
+                    </div>
+                </div>
+                <!-- Profile (when logged in) -->
+                <div id="profileSection" class="hidden">
+                    <div class="profile-info">
+                        <div class="profile-avatar" id="profileAvatar"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg></div>
+                        <div class="profile-details">
+                            <div class="profile-name" id="profileName"></div>
+                            <div class="profile-role" id="profileRole"></div>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="profile-action-btn" id="uploadAvatarBtn">Сменить аватар</button>
+                        <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+                        <button class="profile-action-btn" id="removeAvatarBtn" style="display:none;">Убрать аватар</button>
+                        <button class="profile-action-btn" id="changeUsernameBtn">Сменить никнейм</button>
+                        <button class="profile-action-btn" id="changePasswordBtn">Сменить пароль</button>
+                        <button class="profile-action-btn" id="ownerDashboardBtn" style="display:none;">Панель владельца</button>
+                        <button class="profile-logout-btn" id="logoutBtn">Выйти</button>
+                    </div>
+                </div>
+                <!-- Change Password -->
+                <div id="changePasswordForm" class="hidden">
+                    <div class="auth-form">
+                        <input type="password" id="oldPassword" placeholder="Текущий пароль" class="auth-input">
+                        <input type="password" id="newPassword" placeholder="Новый пароль" class="auth-input">
+                        <button class="auth-submit-btn" id="changePasswordSubmit">Сменить пароль</button>
+                        <p class="auth-switch"><a href="#" id="backToProfile">← Назад к профилю</a></p>
+                    </div>
+                </div>
+                <!-- Change Username -->
+                <div id="changeUsernameForm" class="hidden">
+                    <div class="auth-form">
+                        <input type="text" id="newUsername" placeholder="Новый никнейм" class="auth-input" autocomplete="username">
+                        <input type="password" id="confirmPasswordForUsername" placeholder="Текущий пароль для подтверждения" class="auth-input" autocomplete="current-password">
+                        <button class="auth-submit-btn" id="changeUsernameSubmit">Сменить никнейм</button>
+                        <p class="auth-switch"><a href="#" id="backToProfileFromUsername">← Назад к профилю</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Track Request Detail Modal (for admin review) -->
+    <div class="modal-overlay hidden" id="requestDetailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="requestDetailTitle">Заявка</h3>
+                <button class="modal-close" id="requestDetailClose" type="button" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body" id="requestDetailBody"></div>
+            <div class="modal-footer" id="requestDetailFooter"></div>
+        </div>
+    </div>
+
+    <!-- Owner Dashboard Modal -->
+    <div class="modal-overlay hidden" id="ownerDashboardModal">
+        <div class="modal modal-large" style="min-width:600px;max-width:800px;">
+            <div class="modal-header">
+                <h3>Панель владельца</h3>
+                <button class="modal-close" id="ownerDashboardClose" type="button" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body" id="ownerDashboardBody" style="max-height:70vh;">
+                <div class="loading">Загрузка...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Now Playing Connections Modal -->
+    <div class="modal-overlay hidden" id="nowPlayingModal">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3>Сейчас играет</h3>
+                <button class="modal-close" id="nowPlayingModalClose" type="button" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="nowPlayingConnectionForm" class="auth-form">
+                    <select id="npPlatform" class="auth-input" required>
+                        <option value="">Загрузка платформ...</option>
+                    </select>
+                    <input id="npLabel" class="auth-input" type="text" maxlength="80" placeholder="Название подключения (необязательно)">
+                    <input id="npCredential" class="auth-input" type="password" placeholder="Токен, API-ключ или куки" required>
+                    <button class="auth-submit-btn" type="submit">Подключить</button>
+                </form>
+                <div id="npConnectionNotice" class="auth-error" style="display:none;"></div>
+                <div id="npConnectionsList" class="np-connections"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nimbify | презентация проекта</title>
+  <meta name="description" content="Презентация музыкального сервиса Nimbify">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="presentation.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#start" aria-label="Nimbify, в начало"><img src="assets/nimbify-logo.png" alt="Nimbify"><span>presentation / 2026</span></a>
+    <div class="topbar-right"><span class="live-dot"></span><span>product story</span><button class="sound" type="button" aria-label="Включить атмосферный звук">sound off</button></div>
+  </header>
+  <div class="progress" aria-hidden="true"><span></span></div>
+
+  <main id="deck">
+    <section class="scene hero" id="start" data-label="Nimbify">
+      <div class="hero-copy reveal"><p class="kicker">Nimbify / personal music layer</p><h1>Музыка,<br><em>которая остаётся</em><br>с тобой.</h1><p class="lead">Сервис для поиска, личной коллекции и прослушивания музыки на своих устройствах.</p><a class="button" href="#product">Смотреть идею <span>↘</span></a></div>
+      <div class="hero-art" aria-label="Виниловая пластинка Nimbify"><div class="orbit orbit-a"></div><div class="record"><div class="grooves"></div><div class="label"><img src="assets/nimbify-logo.png" alt=""><i></i></div></div><div class="needle"></div></div>
+      <div class="scroll-cue"><span>scroll to explore</span><i></i></div>
+    </section>
+
+    <section class="scene split" id="problem" data-label="Контекст">
+      <div class="section-copy reveal"><p class="kicker">01 / контекст</p><h2>Музыка уже везде.<br><em>Но не собрана.</em></h2><p>Каталоги живут отдельно. Свои файлы лежат на диске. Между ними нет одного понятного пространства.</p></div>
+      <div class="scatter reveal"><div class="source source-one"><b>stream</b><span>новинки</span><strong>today</strong></div><div class="source source-two"><b>local</b><span>my files</span><strong>20</strong></div><div class="source source-three"><b>devices</b><span>nearby</span><strong>01</strong></div><div class="connector-line"></div></div>
+    </section>
+
+    <section class="scene product" id="product" data-label="Продукт">
+      <div class="section-copy reveal"><p class="kicker">02 / продукт</p><h2>Один плеер.<br><em>Разные источники.</em></h2><p>Nimbify сводит официальный каталог и личную музыку в один спокойный интерфейс, где пользователь управляет своим опытом.</p></div>
+      <div class="player-window reveal" aria-label="Интерактивный макет плеера"><div class="window-top"><span class="window-title">Nimbify</span><span>⌕　◌　◎</span></div><div class="window-body"><nav><b>n</b><span class="active">Home</span><span>Search</span><span>Library</span><span>Playlists</span></nav><div class="player-main"><div class="mini-hero"><small>made for tonight</small><h3>Find your<br>next repeat.</h3><div class="mini-orb"></div></div><div class="track-row"><div class="cover cover-a"></div><div><b>Midnight City</b><small>M83</small></div><span>♡　▶</span></div><div class="track-row"><div class="cover cover-b"></div><div><b>Новые имена</b><small>daily selection</small></div><span>♡　▶</span></div></div></div><div class="player-bar"><span>◀</span><strong>▶</strong><span>▶</span><div class="bar"><i></i></div><span>01:24</span><span>⌁</span></div></div>
+    </section>
+
+    <section class="scene artist" id="artist" data-label="Сценарий">
+      <div class="artist-card reveal"><div class="artist-glow"></div><div class="artist-avatar">A</div><div class="artist-meta"><span>artist page</span><h2>Весь артист<br><em>на одной сцене.</em></h2><p>Биография, альбомы, треки и похожие исполнители без переходов на сторонние сервисы.</p></div><div class="album-strip"><div><i class="album album-1"></i><b>After Hours</b><small>album</small></div><div><i class="album album-2"></i><b>Singles</b><small>collection</small></div><div><i class="album album-3"></i><b>Live takes</b><small>session</small></div></div></div>
+    </section>
+
+    <section class="scene personal" id="personal" data-label="Личная музыка">
+      <div class="personal-copy reveal"><p class="kicker">03 / личная музыка</p><h2>Твоя коллекция<br><em>не исчезает.</em></h2><p>До 20 личных треков можно хранить в аккаунте. Автор сам решает, оставить их приватными или открыть другим слушателям.</p><div class="storage"><div><span>personal space</span><b>12 / 20 tracks</b></div><div class="storage-bar"><i></i></div><small>private by default</small></div></div><div class="cloud-visual reveal"><div class="cloud-ring"></div><div class="cloud-core"><img src="assets/nimbify-logo.png" alt="Nimbify"><span>your sound</span></div><div class="cloud-file file-a">FLAC</div><div class="cloud-file file-b">MP3</div><div class="cloud-file file-c">WAV</div></div>
+    </section>
+
+    <section class="scene architecture" id="architecture" data-label="Архитектура">
+      <div class="section-copy reveal"><p class="kicker">04 / архитектура</p><h2>Сайт уже знает,<br><em>как расти.</em></h2><p>Frontend остаётся быстрым и адаптивным. Python backend принимает доменную логику, аккаунты, плейлисты и интеграции.</p></div><div class="stack reveal"><div class="stack-node node-front"><span>01</span><b>Web / mobile</b><small>responsive UI</small></div><div class="flow f-one"></div><div class="stack-node node-api"><span>02</span><b>FastAPI</b><small>auth · search · player</small></div><div class="flow f-two"></div><div class="stack-node node-data"><span>03</span><b>SQLite → Postgres</b><small>users · tracks · likes</small></div><div class="flow f-three"></div><div class="stack-node node-source"><span>04</span><b>Official sources</b><small>metadata · previews</small></div></div>
+    </section>
+
+    <section class="scene windows" id="windows" data-label="Windows">
+      <div class="windows-copy reveal"><p class="kicker">05 / windows client</p><h2>Своя музыка<br><em>рядом.</em></h2><p>Windows-приложение добавляет локальную коллекцию и обмен в домашней сети. Сервер остаётся центральной точкой, а доступ к раздаче включается пользователем.</p><div class="device-chips"><span>local files</span><span>LAN sharing</span><span>device control</span></div></div><div class="device-stage reveal"><div class="laptop"><div class="screen"><div class="screen-logo"><img src="assets/nimbify-logo.png" alt="Nimbify"></div><div class="screen-lines"><i></i><i></i><i></i></div></div><div class="base"></div></div><div class="phone"><div class="phone-notch"></div><div class="phone-ui"><img src="assets/nimbify-logo.png" alt=""><b>Nearby library</b><small>Windows / Nikita</small><div class="phone-line"></div><div class="phone-line short"></div></div></div><div class="lan-line"><span>local network</span></div></div>
+    </section>
+
+    <section class="scene trust" id="trust" data-label="Доверие">
+      <div class="trust-head reveal"><p class="kicker">06 / контроль</p><h2>Личная музыка.<br><em>Понятные правила.</em></h2></div><div class="trust-grid"><div class="trust-panel reveal"><span class="role owner">owner</span><h3>Управляет проектом</h3><p>Роли, настройки и доступ к панели управления.</p></div><div class="trust-panel reveal"><span class="role admin">admin</span><h3>Следит за порядком</h3><p>Модерация публичного контента и пользователей.</p></div><div class="trust-panel reveal"><span class="role user">user</span><h3>Слушает и собирает</h3><p>Профиль, лайки, плейлисты и личные треки.</p></div></div><p class="trust-note reveal">Без входа доступны только витрина и карточки новинок. Прослушивание начинается после авторизации.</p>
+    </section>
+
+    <section class="scene finale" id="finale" data-label="Дальше">
+      <div class="finale-orbit"></div><div class="finale-copy reveal"><p class="kicker">07 / следующий шаг</p><h2>Nimbify начинается<br><em>с одного трека.</em></h2><p>Следующая версия: стабильный каталог, реальные аккаунты, синхронизация устройств и Windows-клиент, который чувствуется частью одного продукта.</p><a class="button" href="https://nimbify.steelrework.com" target="_blank" rel="noreferrer">Открыть сайт <span>↗</span></a></div><footer><span>Nimbify</span><span>music, kept close</span><span>2026</span></footer>
+    </section>
+  </main>
+  <aside class="rail" aria-label="Навигация по презентации"></aside>
+  <script src="presentation.js"></script>
+</body>
+</html>

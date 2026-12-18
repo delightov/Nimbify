@@ -1,0 +1,49 @@
+﻿# Desktop client build artifacts
+bin/
+obj/
+desktop/dist/
+desktop/**/bin/
+desktop/**/obj/
+
+# Обложки, вынесенные из metadata_cache.json (генерируются сервером)
+covers/
+
+# Приватное: учётные данные, аккаунты, история, состояние комнат
+.env
+users.json
+likes.json
+playlists.json
+play_history.json
+now_playing.json
+track_requests.json
+metadata_cache.json
+nimbify_rooms.sqlite3
+rooms.db
+custom.zip
+custom_settings.json
+__pycache__/
+
+# Черновые скрипты и локальные артефакты
+_*.ps1
+_*.txt
+_*.bak
+*.docx
+*.pdf
+~$*
+# Локальные копии и архивы проекта (не репозиторий)
+olds/
+newest/
+custom/
+nimbify_release_verified/
+tests/output/
+music/
+avatars/
+track_request_files/
+
+TestResults/
+*.trx
+
+# Учебные материалы, не относящиеся к проекту
+*.docx
+*.pdf
+*.zip

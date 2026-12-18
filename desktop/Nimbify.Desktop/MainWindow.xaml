@@ -1,0 +1,690 @@
+<Window x:Class="Nimbify.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nimbify" Height="780" Width="1240" MinHeight="620" MinWidth="900"
+        WindowStyle="None" Background="Transparent"
+        ResizeMode="CanResize" WindowStartupLocation="CenterScreen" KeyDown="Window_KeyDown"
+        Foreground="{StaticResource Text}" TextElement.Foreground="{StaticResource Text}">
+
+  <!--
+    МОДЕЛЬ: «ОДНО ПОЛОТНО НАД ОБЛОЖКОЙ»
+
+    Что убрано по сравнению с обычным стриминговым клиентом:
+      1. Боковая панель навигации — вместо неё индекс разделов в верхней строке,
+         как рубрики в журнале, а не как меню приложения.
+      2. Постоянный нижний транспорт — вместо него плавающий объект трека,
+         который появляется только когда есть что играть.
+      3. Таблица треков — вместо неё полотно с крупными именами и обложкой слева.
+
+    Весь фон окна тонируется цветом играющей обложки (PaletteExtractor): интерфейс
+    становится продолжением альбома, а не нейтральной темой вокруг него.
+  -->
+  <!-- Блик стекла: светлая линия по верхнему и левому краю окна.
+           Это единственный приём, который отличает стекло от простой заливки —
+           край «ловит свет», как у настоящей стеклянной пластины. -->
+  <Border x:Name="WindowFrame" ClipToBounds="True" CornerRadius="18">
+    <Border.BorderBrush>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#40FFFFFF" Offset="0"/>
+        <GradientStop Color="#00FFFFFF" Offset="0.35"/>
+        <GradientStop Color="#00FFFFFF" Offset="0.7"/>
+        <GradientStop Color="#1AFFFFFF" Offset="1"/>
+      </LinearGradientBrush>
+    </Border.BorderBrush>
+    <Border.BorderThickness>1</Border.BorderThickness>
+    <Grid>
+      <!-- Тонирование поверхности: акрил DWM уже даёт размытие рабочего стола,
+           поэтому заливки здесь только полупрозрачные — иначе стекло
+           превращается в обычный чёрный фон. -->
+      <!-- Акрил DWM — это размытие рабочего стола под окном. Чтобы оно читалось,
+           плотность тинта должна убывать от краёв к центру: текст остаётся
+           на тёмном у верха и в панелях, а в середине видно настоящее стекло. -->
+      <Rectangle x:Name="TintBack">
+        <Rectangle.Fill>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#A80B0B0E" Offset="0"/>
+            <GradientStop Color="#8C0B0B0E" Offset="0.45"/>
+            <GradientStop Color="#A00B0B0E" Offset="1"/>
+          </LinearGradientBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+      <Rectangle x:Name="TintGlow" Opacity="0">
+        <Rectangle.Fill>
+          <RadialGradientBrush Center="0.3,0.0" GradientOrigin="0.3,0.0" RadiusX="0.85" RadiusY="0.55">
+            <GradientStop Color="{DynamicResource TintTop}" Offset="0"/>
+            <GradientStop Color="#00000000" Offset="1"/>
+          </RadialGradientBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+      <!-- Ранее здесь лежала вторая сплошная вуаль: вместе с заливкой она давала
+           почти непрозрачный фон и полностью гасила акрил. -->
+
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ============ ВЕРХНЯЯ СТРОКА: знак, индекс, аккаунт ============ -->
+        <Grid Grid.Row="0" Height="62" Margin="26,0,10,0" Background="Transparent"
+              MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+
+          <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Width="26" Height="26" CornerRadius="8" Background="{DynamicResource Accent}">
+              <TextBlock Text="N" FontFamily="Consolas" FontWeight="Bold" FontSize="15"
+                         Foreground="{DynamicResource OnAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Text="nimbify" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"
+                       FontFamily="Segoe UI Variable Display, Segoe UI"/>
+          </StackPanel>
+
+          <!-- Индекс: рубрики полотна. Активная помечена не заливкой, а подчёркиванием
+               акцентом — иначе ряд выглядит как переключатель. -->
+          <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Button x:Name="NavHome" Style="{StaticResource IndexLink}" Tag="home" Click="Nav_Click" Content="Главная"/>
+            <Button x:Name="NavLibrary" Style="{StaticResource IndexLink}" Tag="library" Click="Nav_Click" Content="Музыка"/>
+            <Button x:Name="NavFavorites" Style="{StaticResource IndexLink}" Tag="favorites" Click="Nav_Click" Content="Избранное"/>
+            <Button x:Name="NavPlaylists" Style="{StaticResource IndexLink}" Tag="playlists" Click="Nav_Click" Content="Плейлисты"/>
+            <Button x:Name="NavRooms" Style="{StaticResource IndexLink}" Tag="rooms" Click="Nav_Click" Content="Комнаты"/>
+            <Button x:Name="NavAccount" Style="{StaticResource IndexLink}" Tag="account" Click="Nav_Click" Content="Аккаунт"/>
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock x:Name="UserLabel" Text="Гость" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <Button x:Name="AuthButton" Content="Войти" Style="{StaticResource AccentButton}" Height="30" Margin="0,0,6,0" Click="AuthButton_Click"/>
+            <Button x:Name="LogoutButton" Content="Выйти" Style="{StaticResource GlassButton}" Height="30" Padding="12,4"
+                    Visibility="Collapsed" Click="LogoutButton_Click"/>
+            <Button Width="28" Height="28" Padding="0" Margin="8,0,0,0" Style="{StaticResource GlassButton}" Click="MinimizeWindow_Click" ToolTip="Свернуть">
+              <TextBlock Text="&#xE921;" FontFamily="Segoe Fluent Icons" FontSize="9" HorizontalAlignment="Center"/>
+            </Button>
+            <Button Width="28" Height="28" Padding="0" Margin="4,0,0,0" Style="{StaticResource GlassButton}" Click="MaximizeWindow_Click" ToolTip="Развернуть">
+              <TextBlock Text="&#xE922;" FontFamily="Segoe Fluent Icons" FontSize="9" HorizontalAlignment="Center"/>
+            </Button>
+            <Button Width="28" Height="28" Padding="0" Margin="4,0,0,0" Style="{StaticResource GlassButton}" Click="CloseWindow_Click" ToolTip="Закрыть">
+              <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons" FontSize="9" HorizontalAlignment="Center"/>
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- ============ ПОЛОТНО ============ -->
+        <Grid Grid.Row="1" ClipToBounds="True">
+
+          <!-- ВХОД -->
+          <Border x:Name="ViewAuth" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Padding="36,32" Width="400" Style="{StaticResource Glass}">
+            <StackPanel>
+              <TextBlock Text="ВХОД" Style="{StaticResource Eyebrow}"/>
+              <TextBlock Text="nimbify" Style="{StaticResource H1}" Margin="0,8,0,4"/>
+              <TextBlock Text="Войдите, чтобы слушать свой сервер" Style="{StaticResource Muted}" Margin="0,0,0,24"/>
+              <TextBox x:Name="LoginUser" Tag="Имя пользователя" Margin="0,0,0,12" Height="42"/>
+              <PasswordBox x:Name="LoginPass" Tag="Пароль" Margin="0,0,0,20" Height="42" KeyDown="LoginPass_KeyDown"/>
+              <Button x:Name="LoginButton" Content="Войти" Style="{StaticResource AccentButton}" Click="Login_Click" Height="44"/>
+              <Button x:Name="RegisterButton" Content="Создать аккаунт" Margin="0,10,0,0" Height="42" Style="{StaticResource GlassButton}" Click="Register_Click"/>
+              <TextBlock x:Name="AuthError" Foreground="{StaticResource Danger}" TextWrapping="Wrap" Margin="0,16,0,0" FontSize="12"/>
+            </StackPanel>
+          </Border>
+
+          <!-- ГЛАВНАЯ: полотно начинается с героя — крупное имя и обложка -->
+          <ScrollViewer x:Name="ViewHome" Visibility="Collapsed" VerticalScrollBarVisibility="Hidden" Padding="26,0,26,150">
+            <StackPanel>
+              <TextBlock Text="ГЛАВНАЯ" Style="{StaticResource Eyebrow}" Margin="0,4,0,0"/>
+              <Grid Margin="0,10,0,0" ClipToBounds="True">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                  <TextBlock x:Name="HomeTitle" Text="Привет" Style="{StaticResource Hero}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="Ваша медиатека и совместное прослушивание" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
+                  <StackPanel Orientation="Horizontal" Margin="0,26,0,0">
+                    <StackPanel Margin="0,0,44,0">
+                      <TextBlock x:Name="StatTracks" Text="—" Style="{StaticResource StageValue}"/>
+                      <TextBlock Text="ТРЕКОВ" Style="{StaticResource Eyebrow}" Foreground="{StaticResource FaintBrush}" Margin="2,4,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,44,0">
+                      <TextBlock x:Name="StatLiked" Text="—" Style="{StaticResource StageValue}"/>
+                      <TextBlock Text="В ИЗБРАННОМ" Style="{StaticResource Eyebrow}" Foreground="{StaticResource FaintBrush}" Margin="2,4,0,0"/>
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock x:Name="StatPlaylists" Text="—" Style="{StaticResource StageValue}"/>
+                      <TextBlock Text="ПЛЕЙЛИСТОВ" Style="{StaticResource Eyebrow}" Foreground="{StaticResource FaintBrush}" Margin="2,4,0,0"/>
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- Герой-обложка: круг, как винил на витрине -->
+                <Grid Grid.Column="1" Width="240" Height="240" VerticalAlignment="Center" Margin="28,0,0,0">
+                  <Ellipse Fill="{StaticResource CoverFallback}"/>
+                  <Ellipse Margin="10">
+                    <Ellipse.Fill>
+                      <ImageBrush x:Name="HeroCover" Stretch="UniformToFill"/>
+                    </Ellipse.Fill>
+                  </Ellipse>
+                  <!-- Концентрические бороздки: дают «винил», а не аватар -->
+                  <Ellipse Stroke="#22FFFFFF" StrokeThickness="1" Margin="20"/>
+                  <Ellipse Stroke="#18FFFFFF" StrokeThickness="1" Margin="38"/>
+                  <Ellipse Stroke="#10FFFFFF" StrokeThickness="1" Margin="56"/>
+                  <Ellipse Width="44" Height="44" Fill="#E60B0B0E"/>
+                  <Ellipse Width="10" Height="10" Fill="#40000000"/>
+                </Grid>
+              </Grid>
+
+              <Grid Margin="0,34,0,0">
+                <TextBlock Text="Новинки недели" Style="{StaticResource H2}"/>
+                <TextBlock x:Name="ReleaseStatus" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Style="{StaticResource Caption}" Foreground="{StaticResource FaintBrush}"/>
+              </Grid>
+              <Grid x:Name="ReleaseHost" MinHeight="150" Margin="0,14,0,0" VerticalAlignment="Top">
+                <ListBox x:Name="ReleaseList" ItemContainerStyle="{StaticResource TileItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                         ScrollViewer.VerticalScrollBarVisibility="Disabled" Background="Transparent"
+                         VerticalAlignment="Top" VerticalContentAlignment="Top">
+                  <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" VerticalAlignment="Top"/>
+                    </ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Width="112" Margin="6,0,10,0" ToolTip="{Binding Meta}" VerticalAlignment="Top">
+                        <!-- Обложка: эллипс задаёт фон, а сама картинка обрезается
+                             Clip-геометрией по кругу. ImageBrush внутри Ellipse
+                             не обрезается — картинка рисуется прямоугольником. -->
+                        <Grid Width="100" Height="100">
+                          <Ellipse Width="100" Height="100" Fill="{StaticResource CoverFallback}"/>
+                          <TextBlock Text="{Binding Initials}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     FontWeight="SemiBold" FontSize="20" Foreground="{StaticResource FaintBrush}"/>
+                          <Border CornerRadius="50" ClipToBounds="True">
+                            <Border.Clip>
+                              <EllipseGeometry Center="50,50" RadiusX="50" RadiusY="50"/>
+                            </Border.Clip>
+                            <Image Source="{Binding CoverImage}" Stretch="UniformToFill"/>
+                          </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12" Margin="0,10,0,2"
+                                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Width="106"/>
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Text="{Binding Artist}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"
+                                     TextWrapping="NoWrap" MaxWidth="58"/>
+                          <TextBlock Text=" · " Style="{StaticResource Caption}"/>
+                          <TextBlock Text="{Binding Year}" Style="{StaticResource Caption}"/>
+                        </StackPanel>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="ReleaseEmpty" Style="{StaticResource EmptyState}"
+                           Text="Новинок пока нет. Загрузите музыку — новые релизы появятся здесь автоматически."/>
+              </Grid>
+
+              <TextBlock Text="Слушали недавно" Style="{StaticResource H2}" Margin="0,30,0,12"/>
+              <ListBox x:Name="RecentList" ItemTemplate="{StaticResource TrackRow}"
+                       ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False"
+                       MouseDoubleClick="TrackList_DoubleClick" KeyDown="TrackList_KeyDown" Background="Transparent"/>
+              <TextBlock x:Name="RecentEmpty" Style="{StaticResource EmptyState}"
+                         Text="Вы ещё ничего не слушали. Двойной клик по треку в медиатеке — и он появится здесь."/>
+
+              <TextBlock Text="История" Style="{StaticResource H2}" Margin="0,26,0,12"/>
+              <ListBox x:Name="HistoryList" ItemTemplate="{StaticResource TrackRow}"
+                       ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False"
+                       MouseDoubleClick="TrackList_DoubleClick" KeyDown="TrackList_KeyDown" Background="Transparent"/>
+              <TextBlock x:Name="HistoryEmpty" Style="{StaticResource EmptyState}"
+                         Text="История пуста. Здесь появятся треки, которые вы слушали."/>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- МУЗЫКА -->
+          <Grid x:Name="ViewLibrary" Visibility="Collapsed" Margin="26,0,26,0">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,4,0,16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0">
+                <TextBlock Text="МЕДИАТЕКА" Style="{StaticResource Eyebrow}"/>
+                <TextBlock Text="Моя музыка" Style="{StaticResource H1}" Margin="0,6,0,0"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,16,4">
+                <Button Content="Загрузить" Height="32" Style="{StaticResource GlassButton}" Click="Upload_Click" Margin="0,0,6,0" ToolTip="Загрузить файлы (Ctrl+O)"/>
+                <Button Content="M3U" Height="32" Style="{StaticResource GlassButton}" Click="ImportM3u_Click" Margin="0,0,6,0" ToolTip="Импорт плейлиста AIMP / Winamp"/>
+                <Button Content="Обновить" Height="32" Style="{StaticResource GlassButton}" Click="RefreshLibrary_Click" Margin="0,0,6,0" ToolTip="Обновить (F5)"/>
+                <Button Content="Поиск в сети" Height="32" Style="{StaticResource GlassButton}" Click="OnlineSearch_Click"
+                        ToolTip="Найти треки во внешнем каталоге (iTunes / Deezer)"/>
+              </StackPanel>
+              <Grid Grid.Column="2" VerticalAlignment="Bottom">
+                <TextBox x:Name="SearchBox" Width="230" Height="32" TextChanged="SearchBox_TextChanged" Tag="Найти трек, артиста, альбом"/>
+                <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons" FontSize="12" IsHitTestVisible="False"
+                           Foreground="{StaticResource FaintBrush}" HorizontalAlignment="Right"
+                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+              </Grid>
+            </Grid>
+
+            <TextBlock Grid.Row="1" x:Name="LibraryStatus" Style="{StaticResource Caption}" Margin="0,0,0,10"/>
+
+            <Grid Grid.Row="2">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+
+              <Grid Grid.Column="0">
+                <ListBox x:Name="TrackList" MouseDoubleClick="TrackList_DoubleClick" KeyDown="TrackList_KeyDown"
+                         Background="Transparent" ScrollViewer.VerticalScrollBarVisibility="Auto" Padding="0,0,0,84">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="34"/>
+                          <ColumnDefinition Width="Auto"/>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding RowNumber, Mode=OneWay}" Style="{StaticResource Gutter}"/>
+                        <Border Grid.Column="1" Width="34" Height="34" CornerRadius="9" Margin="0,0,12,0"
+                                Background="{StaticResource CoverFallback}" VerticalAlignment="Center" ClipToBounds="True">
+                          <Grid>
+                            <TextBlock Text="{Binding Initials}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource FaintBrush}"/>
+                            <!-- Настоящая обложка поверх заглушки: пока картинки нет,
+                                 видна буква, а не битый прямоугольник. -->
+                            <Border CornerRadius="9" ClipToBounds="True">
+                              <Border.Background>
+                                <ImageBrush ImageSource="{Binding CoverImage}" Stretch="UniformToFill"/>
+                              </Border.Background>
+                            </Border>
+                          </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                          <!-- AlbumText, а не Album: сервер кладёт в альбом метку лайка,
+                               и в каждой строке появлялось «Мне нравится». -->
+                          <TextBlock Style="{StaticResource Caption}" Text="{Binding Caption, Mode=OneWay}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="3" Text="{Binding DurationText}" Style="{StaticResource TrackTime}"
+                                   VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <Button Grid.Column="4" Width="30" Height="28" Padding="0" VerticalAlignment="Center"
+                                Style="{StaticResource GlassButton}" Background="Transparent" BorderBrush="Transparent"
+                                Click="LikeButton_Click" Tag="{Binding}" ToolTip="В избранное">
+                          <TextBlock Text="{Binding HeartIcon}" FontFamily="Segoe Fluent Icons" FontSize="12" HorizontalAlignment="Center"/>
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Text="В медиатеке пока нет треков. Нажмите «Загрузить» или перетащите файлы на окно."
+                           Style="{StaticResource EmptyState}"
+                           Visibility="{Binding HasItems, ElementName=TrackList, Converter={StaticResource EmptyToVisible}}"/>
+              </Grid>
+
+              <Border x:Name="OnlinePanel" Grid.Column="1" Width="330" Margin="18,0,0,0"
+                      Style="{StaticResource Glass}" Padding="16" Visibility="Collapsed">
+                <StackPanel>
+                  <DockPanel>
+                    <TextBlock Text="В СЕТИ" Style="{StaticResource Eyebrow}" VerticalAlignment="Center"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource GlassButton}" Width="26" Height="24" Padding="0"
+                            Click="OnlineClose_Click" ToolTip="Скрыть">
+                      <TextBlock Text="&#xE711;" FontFamily="Segoe Fluent Icons" FontSize="11" HorizontalAlignment="Center"/>
+                    </Button>
+                  </DockPanel>
+                  <TextBlock x:Name="OnlineStatus" Style="{StaticResource Caption}" Margin="0,8,0,8" TextWrapping="Wrap"/>
+                  <ListBox x:Name="OnlineTracks" Height="270" ItemTemplate="{StaticResource TrackRow}"
+                           MouseDoubleClick="OnlineTrack_DoubleClick" ToolTip="Двойной клик — предпрослушивание" Background="Transparent"/>
+                  <TextBlock Text="АЛЬБОМЫ" Style="{StaticResource Eyebrow}" Foreground="{StaticResource FaintBrush}" Margin="0,12,0,6"/>
+                  <ListBox x:Name="OnlineAlbums" Height="120" Background="Transparent">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                          <Grid Width="28" Height="28" Margin="0,0,10,0">
+                            <Ellipse Fill="{StaticResource CoverFallback}"/>
+                            <TextBlock Text="{Binding Artist, Converter={StaticResource Initials}}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" FontSize="9" Foreground="{StaticResource FaintBrush}"/>
+                          </Grid>
+                          <StackPanel Width="230" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Display}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding ReleaseDate}" Style="{StaticResource Caption}"/>
+                          </StackPanel>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Grid>
+
+          <!-- ИЗБРАННОЕ -->
+          <Grid x:Name="ViewFavorites" Visibility="Collapsed" Margin="26,0,26,0">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="0,4,0,16">
+              <StackPanel>
+                <TextBlock Text="КОЛЛЕКЦИЯ" Style="{StaticResource Eyebrow}"/>
+                <TextBlock Text="Избранное" Style="{StaticResource H1}" Margin="0,6,0,0"/>
+              </StackPanel>
+              <Button Content="Играть всё" Style="{StaticResource AccentButton}" HorizontalAlignment="Right"
+                      VerticalAlignment="Bottom" Click="PlayFavorites_Click"/>
+            </Grid>
+            <Grid Grid.Row="1">
+              <ListBox x:Name="FavoriteList" ItemTemplate="{StaticResource TrackRow}"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto"
+                       MouseDoubleClick="TrackList_DoubleClick" KeyDown="TrackList_KeyDown" Background="Transparent"/>
+              <TextBlock x:Name="FavoriteEmpty" Style="{StaticResource EmptyState}"
+                         Text="Пока пусто. Нажмите сердечко у трека в медиатеке — он появится здесь."/>
+            </Grid>
+          </Grid>
+
+          <!-- ПЛЕЙЛИСТЫ -->
+          <Grid x:Name="ViewPlaylists" Visibility="Collapsed" Margin="26,0,26,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="300"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Grid.Column="0" Margin="0,0,18,96">
+              <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="КОЛЛЕКЦИЯ" Style="{StaticResource Eyebrow}"/>
+                <TextBlock Text="Плейлисты" Style="{StaticResource H1}" Margin="0,6,0,16"/>
+              </StackPanel>
+              <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <TextBox x:Name="NewPlaylistName" Height="34" Margin="0,0,0,8" Tag="Название нового плейлиста"/>
+                <Button Content="Создать плейлист" Style="{StaticResource AccentButton}" Click="CreatePlaylist_Click" Height="34"/>
+                <Button Content="Из M3U" Style="{StaticResource GlassButton}" Click="ImportM3u_Click" Height="34" Margin="0,8,0,0"
+                        ToolTip="Импорт плейлиста AIMP / Winamp / foobar2000"/>
+              </StackPanel>
+              <ListBox x:Name="PlaylistList" SelectionChanged="PlaylistList_SelectionChanged" Background="Transparent"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+            </DockPanel>
+
+            <Grid Grid.Column="1">
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+              <StackPanel Grid.Row="0" Margin="0,4,0,14">
+                <TextBlock x:Name="PlaylistTitle" Text="Выберите плейлист" Style="{StaticResource H2}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                  <Button Content="Добавить выделенное" Style="{StaticResource GlassButton}" Click="AddSelectedToPlaylist_Click" Margin="0,0,6,0"
+                          ToolTip="Добавить выделенный трек из медиатеки"/>
+                  <Button Content="Удалить трек" Style="{StaticResource GlassButton}" Click="RemoveSelectedFromPlaylist_Click" Margin="0,0,6,0"/>
+                  <Button Content="В очередь" Style="{StaticResource GlassButton}" Click="AddToQueue_Click"
+                          ToolTip="Поставить выделенный трек в очередь воспроизведения"/>
+                </StackPanel>
+              </StackPanel>
+              <ListBox Grid.Row="1" x:Name="PlaylistTracks" ItemTemplate="{StaticResource TrackRow}"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto"
+                       MouseDoubleClick="TrackList_DoubleClick" KeyDown="TrackList_KeyDown" Background="Transparent"/>
+            </Grid>
+          </Grid>
+
+          <!-- КОМНАТЫ -->
+          <Grid x:Name="ViewRooms" Visibility="Collapsed" Margin="26,0,26,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="320"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Grid.Column="0" Margin="0,0,18,96">
+              <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="СОВМЕСТНО" Style="{StaticResource Eyebrow}"/>
+                <TextBlock Text="Комнаты" Style="{StaticResource H1}" Margin="0,6,0,16"/>
+              </StackPanel>
+              <StackPanel DockPanel.Dock="Bottom">
+                <TextBox x:Name="NewRoomName" Height="34" Margin="0,0,0,8" Tag="Название комнаты"/>
+                <CheckBox x:Name="NewRoomPublic" Content="Публичная" IsChecked="True" Margin="0,0,0,10"/>
+                <Button Content="Создать комнату" Style="{StaticResource AccentButton}" Click="CreateRoom_Click" Height="34"/>
+                <Border Style="{StaticResource GlassInner}" Padding="14" Margin="0,14,0,0">
+                  <StackPanel>
+                    <TextBlock Text="ВОЙТИ ПО ID" Style="{StaticResource Eyebrow}" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
+                    <TextBox x:Name="JoinRoomId" Height="32" Margin="0,0,0,8" Tag="ID комнаты"/>
+                    <Button Content="Войти" Style="{StaticResource GlassButton}" Click="JoinRoom_Click" Height="32"/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+              <ListBox x:Name="RoomList" SelectionChanged="RoomList_SelectionChanged" Background="Transparent"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+            </DockPanel>
+
+            <Grid Grid.Column="1" x:Name="RoomPane" Visibility="Collapsed">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+
+              <Grid Grid.Row="0" Margin="0,4,0,16">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel>
+                  <TextBlock Text="КОМНАТА" Style="{StaticResource Eyebrow}"/>
+                  <TextBlock x:Name="RoomTitle" Text="Комната" Style="{StaticResource H2}" Margin="0,4,0,0"/>
+                  <TextBlock x:Name="RoomSubtitle" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                  <TextBlock x:Name="RoomStatus" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                  <Button Content="Выйти" Style="{StaticResource GlassButton}" Click="LeaveRoom_Click"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid Grid.Row="1" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,9,0">
+                  <TextBlock Text="ОЧЕРЕДЬ" Style="{StaticResource Eyebrow}" Foreground="{StaticResource MutedBrush}"/>
+                  <Border Style="{StaticResource Glass}" Padding="10,6" Margin="0,8,0,0">
+                    <ListBox x:Name="RoomQueue" Height="170" ItemTemplate="{StaticResource TrackRow}" Background="Transparent"/>
+                  </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                  <TextBlock Text="УЧАСТНИКИ" Style="{StaticResource Eyebrow}" Foreground="{StaticResource MutedBrush}"/>
+                  <Border Style="{StaticResource Glass}" Padding="10,6" Margin="0,8,0,0">
+                    <ListBox x:Name="RoomMembers" Height="170" Background="Transparent"/>
+                  </Border>
+                </StackPanel>
+              </Grid>
+
+              <Border Grid.Row="2" Style="{StaticResource Glass}" Padding="18,16" VerticalAlignment="Top">
+                <StackPanel>
+                  <TextBlock Text="СЕЙЧАС В КОМНАТЕ" Style="{StaticResource Eyebrow}" Foreground="{StaticResource MutedBrush}"/>
+                  <TextBlock x:Name="RoomNowPlaying" Text="Ничего не играет" Style="{StaticResource H2}"
+                             Margin="0,8,0,2" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock x:Name="RoomPlaybackInfo" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                  <DockPanel Margin="0,14,0,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                      <Button Content="Играть" Style="{StaticResource AccentButton}" Click="RoomPlay_Click" Margin="0,0,6,0"/>
+                      <Button Content="Пауза" Style="{StaticResource GlassButton}" Click="RoomPause_Click" Margin="0,0,6,0"/>
+                      <Button Content="Стоп" Style="{StaticResource GlassButton}" Click="RoomStop_Click"/>
+                    </StackPanel>
+                    <ComboBox x:Name="RoomTrackPicker" Width="240" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="Добавить в очередь" Style="{StaticResource GlassButton}" Click="AddToQueue_Click" Margin="0,0,6,0"/>
+                    <Button Content="Убрать из очереди" Style="{StaticResource GlassButton}" Click="RemoveFromQueue_Click"/>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Grid>
+
+          <!-- АККАУНТ -->
+          <ScrollViewer x:Name="ViewAccount" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="26,0,26,110">
+            <Border Style="{StaticResource Glass}" Padding="26" MaxWidth="640" HorizontalAlignment="Left">
+              <StackPanel>
+                <TextBlock Text="ПРОФИЛЬ" Style="{StaticResource Eyebrow}"/>
+                <TextBlock Text="Аккаунт" Style="{StaticResource H1}" Margin="0,6,0,18"/>
+
+                <TextBlock x:Name="AccountName" Text="Гость" Style="{StaticResource Hero}" FontSize="32"/>
+                <TextBlock x:Name="AccountRole" Style="{StaticResource Caption}" Margin="2,6,0,0"/>
+
+                <Border Height="1" Background="{StaticResource Line}" Margin="0,24,0,22"/>
+
+                <TextBlock Text="Акцент" Style="{StaticResource H2}"/>
+                <TextBlock Text="Единственный цвет, который меняет приложение целиком"
+                           Style="{StaticResource Caption}" Margin="0,2,0,12"/>
+                <ItemsControl x:Name="AccentPicker" HorizontalAlignment="Left">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Width="34" Height="34" Padding="0" Margin="0,0,8,0"
+                              Click="AccentSwatch_Click" Tag="{Binding Hex}" ToolTip="{Binding Name}"
+                              AutomationProperties.Name="{Binding Name}"
+                              Background="{Binding Brush}" BorderBrush="{StaticResource Line}"
+                              Style="{StaticResource SwatchButton}">
+                        <Ellipse Width="26" Height="26" Stroke="{StaticResource Text}" StrokeThickness="2"
+                                 Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVisible}}"/>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="Горячие клавиши" Style="{StaticResource H2}" Margin="0,26,0,8"/>
+                <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="21">
+                  <Run Text="Пробел — играть/пауза   ·   Ctrl+→ / Ctrl+← — следующий/предыдущий"/><LineBreak/>
+                  <Run Text="Ctrl+O — загрузить музыку   ·   Ctrl+F — поиск по медиатеке"/><LineBreak/>
+                  <Run Text="Ctrl+D — скачать текущий трек   ·   F5 — обновить медиатеку"/><LineBreak/>
+                  <Run Text="Enter — играть выбранный трек   ·   Esc — свернуть окно"/>
+                </TextBlock>
+
+                <TextBlock Text="Смена пароля" Style="{StaticResource H2}" Margin="0,26,0,8"/>
+                <PasswordBox x:Name="OldPassword" Margin="0,0,0,8" Tag="Текущий пароль"/>
+                <PasswordBox x:Name="NewPassword" Margin="0,0,0,8" Tag="Новый пароль"/>
+                <Button Content="Изменить пароль" HorizontalAlignment="Left" Style="{StaticResource GlassButton}" Click="ChangePassword_Click"/>
+
+                <TextBlock Text="Смена имени" Style="{StaticResource H2}" Margin="0,26,0,8"/>
+                <TextBox x:Name="NewUsername" Margin="0,0,0,8" Tag="Новое имя"/>
+                <Button Content="Изменить имя" HorizontalAlignment="Left" Style="{StaticResource GlassButton}" Click="ChangeUsername_Click"/>
+
+                <TextBlock x:Name="AccountMessage" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,22,0,0"/>
+              </StackPanel>
+            </Border>
+          </ScrollViewer>
+
+          <!-- ============ ОБЪЕКТ ТРЕКА: плавает над полотном ============ -->
+          <Border x:Name="TransportPanel" Visibility="Collapsed" HorizontalAlignment="Center"
+                  VerticalAlignment="Bottom" Margin="26,0,26,20" CornerRadius="26" Padding="10,10,18,10"
+                  Background="#F2111116" BorderBrush="{StaticResource LineSoft}" BorderThickness="1">
+            <Border.Effect>
+              <DropShadowEffect BlurRadius="40" ShadowDepth="6" Direction="270" Opacity="0.55" Color="#000000"/>
+            </Border.Effect>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+
+              <!-- Винил: единственный вращающийся объект интерфейса -->
+              <Grid x:Name="Vinyl" Grid.Column="0" Width="48" Height="48" Margin="0,0,14,0" RenderTransformOrigin="0.5,0.5" ClipToBounds="True">
+                <Grid.RenderTransform><RotateTransform x:Name="VinylSpin" Angle="0"/></Grid.RenderTransform>
+                <!-- Обложка обрезана кругом: квадратная картинка вылезала за диск -->
+                <Grid.Clip>
+                  <EllipseGeometry Center="24,24" RadiusX="24" RadiusY="24"/>
+                </Grid.Clip>
+                <Ellipse Fill="#1C1C22"/>
+                <Border x:Name="VinylHole" Margin="3" CornerRadius="100" ClipToBounds="True">
+                  <Border.Clip>
+                    <EllipseGeometry Center="21,21" RadiusX="21" RadiusY="21"/>
+                  </Border.Clip>
+                  <Image x:Name="VinylCover" Stretch="UniformToFill"/>
+                </Border>
+                <Ellipse x:Name="VinylLabel" Fill="{StaticResource CoverFallback}"/>
+                <Ellipse Width="12" Height="12" Fill="#CC0B0B0E"/>
+                <TextBlock x:Name="VinylGlyph" Text="&#xEC4F;" FontFamily="Segoe Fluent Icons" FontSize="14"
+                           Foreground="{StaticResource FaintBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Grid>
+
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Width="180" Margin="0,0,16,0">
+                <TextBlock x:Name="TransportTitle" Text="Ничего не играет" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="TransportArtist" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+
+              <!-- Позиция: тонкая линия с временем по сторонам -->
+              <Grid Grid.Column="2" Width="260" VerticalAlignment="Center">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="{Binding Text, ElementName=PositionText, Mode=OneWay}"
+                             Style="{StaticResource TrackTime}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                  <Slider Grid.Column="1" x:Name="PositionSlider" IsMoveToPointEnabled="True"
+                          Thumb.DragStarted="PositionSlider_DragStarted" Thumb.DragCompleted="PositionSlider_DragCompleted"/>
+                  <TextBlock Grid.Column="2" Text="{Binding Text, ElementName=DurationText, Mode=OneWay}"
+                             Style="{StaticResource TrackTime}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                </Grid>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                  <Button Click="Prev_Click" Width="30" Height="30" Padding="0" Style="{StaticResource GlassButton}"
+                          Background="Transparent" BorderBrush="Transparent" ToolTip="Предыдущий (Ctrl+←)">
+                    <TextBlock Text="&#xE892;" FontFamily="Segoe Fluent Icons" FontSize="12" HorizontalAlignment="Center"/>
+                  </Button>
+                  <Button x:Name="PlayPauseButton" Click="PlayPause_Click" Width="38" Height="38" Padding="0" Margin="6,0"
+                          Style="{StaticResource AccentButton}" ToolTip="Играть / пауза (Пробел)">
+                    <TextBlock x:Name="PlayPauseGlyph" Text="&#xE768;" FontFamily="Segoe Fluent Icons" FontSize="15"
+                               HorizontalAlignment="Center" Foreground="{DynamicResource OnAccent}"/>
+                  </Button>
+                  <Button Click="Next_Click" Width="30" Height="30" Padding="0" Style="{StaticResource GlassButton}"
+                          Background="Transparent" BorderBrush="Transparent" ToolTip="Следующий (Ctrl+→)">
+                    <TextBlock Text="&#xE893;" FontFamily="Segoe Fluent Icons" FontSize="12" HorizontalAlignment="Center"/>
+                  </Button>
+                </StackPanel>
+              </Grid>
+
+              <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                <Button x:Name="LikeCurrent" Click="LikeCurrent_Click" Width="30" Height="30" Padding="0" Style="{StaticResource GlassButton}"
+                        Background="Transparent" BorderBrush="Transparent" ToolTip="В избранное">
+                  <TextBlock Text="&#xEB51;" FontFamily="Segoe Fluent Icons" FontSize="12" HorizontalAlignment="Center"/>
+                </Button>
+                <Button Width="30" Height="30" Padding="0" Style="{StaticResource GlassButton}" Background="Transparent" BorderBrush="Transparent"
+                        Click="DownloadCurrent_Click" ToolTip="Скачать на диск (Ctrl+D)">
+                  <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons" FontSize="12" HorizontalAlignment="Center"/>
+                </Button>
+                <Button x:Name="RepeatButton" Click="Repeat_Click" Width="30" Height="30" Padding="0"
+                        Style="{StaticResource GlassButton}" Background="Transparent" BorderBrush="Transparent"
+                        ToolTip="Повтор: выключен">
+                  <TextBlock x:Name="RepeatGlyph" Text="&#xE8EE;" FontFamily="Segoe Fluent Icons" FontSize="12"
+                             HorizontalAlignment="Center" Foreground="{StaticResource FaintBrush}"/>
+                </Button>
+                <TextBlock x:Name="VolumeLabel" Text="&#xE767;" FontFamily="Segoe Fluent Icons" FontSize="12"
+                           VerticalAlignment="Center" Margin="8,0,4,0" Foreground="{StaticResource MutedBrush}"/>
+                <Slider x:Name="VolumeSlider" Width="74" Minimum="0" Maximum="1" Value="0.8"
+                        VerticalAlignment="Center" ValueChanged="VolumeSlider_ValueChanged" ToolTip="Громкость"/>
+                <!-- Счётчик очереди убран: очередь — это вся медиатека или плейлист,
+                       и число «364» рядом с громкостью читалось как ошибка.
+                       Позиция в очереди видна в самом списке (подсветка строки). -->
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- ============ СТРОКА СВЯЗИ ============ -->
+          <!-- Подпись уходит под список, когда снизу висит плавающий объект трека:
+               строка статуса и пульт занимали одну и ту же зону. Теперь сообщения
+               об ошибках и результатах показываются в самом разделе (SetStatus),
+               а здесь остаётся только знак версии. -->
+          <Grid VerticalAlignment="Bottom" Height="24" Margin="26,0,26,0" IsHitTestVisible="False">
+            <TextBlock x:Name="StatusBarText" Text="" Style="{StaticResource Caption}" Visibility="Collapsed"/>
+            <TextBlock x:Name="StatusBarVersion" HorizontalAlignment="Right" Style="{StaticResource Eyebrow}"
+                       Foreground="{StaticResource FaintBrush}" VerticalAlignment="Center" Text="v4"/>
+          </Grid>
+        </Grid>
+      </Grid>
+
+      <!-- Скрытые элементы, которые читает код -->
+      <TextBlock x:Name="PositionText" Text="0:00" Visibility="Collapsed"/>
+      <TextBlock x:Name="DurationText" Text="0:00" Visibility="Collapsed"/>
+      <TextBlock x:Name="NowTitle" Visibility="Collapsed"/>
+      <TextBlock x:Name="NowArtist" Visibility="Collapsed"/>
+      <Border x:Name="NowPanel" Visibility="Collapsed"/>
+      <!-- Навигационная панель больше не существует как элемент: код лишь скрывает
+           её на экране входа, поэтому оставлен невидимый якорь. -->
+      <Border x:Name="NavPanel" Visibility="Collapsed" Width="0" Height="0"/>
+    </Grid>
+  </Border>
+</Window>
