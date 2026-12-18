@@ -66,4 +66,4 @@ Artist - Title.ext
 
 ---
 
-**SR — SteelRework AI | steelrework.ru**
+
