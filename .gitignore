@@ -47,3 +47,8 @@ TestResults/
 *.docx
 *.pdf
 *.zip
+
+# Vercel
+.vercel/
+.vercel-site/
+.vercel-login.log

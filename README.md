@@ -6,6 +6,11 @@
 а как отдельная витрина.
 
 <p align="center">
+  <strong>Живая страница проекта:</strong>
+  <a href="https://nimbify-nimb1.vercel.app">nimbify-nimb1.vercel.app</a>
+</p>
+
+<p align="center">
   <img src="docs/screens/02-home.png" width="880" alt="Главная: приветствие, статистика, винил с обложкой, недавно прослушанное">
 </p>
 
