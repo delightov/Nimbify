@@ -1,0 +1,47 @@
+# Vercel: 2 ГБ музыки, локальные копии проекта и артефакты сборки в бандл не едут.
+# Для демо на serverless без музыки ставится ещё и пустая папка music/ (см. README).
+music/
+olds/
+newest/
+custom/
+nimbify_release_verified/
+avatars/
+covers/
+track_request_files/
+presentation/
+docs/
+tests/
+
+# Desktop-клиент и его тесты — не часть веб-деплоя
+desktop/
+
+# Секреты и локальное состояние
+.env
+users.json
+covers/
+likes.json
+playlists.json
+play_history.json
+now_playing.json
+track_requests.json
+metadata_cache.json
+nimbify_rooms.sqlite3
+rooms.db
+custom_settings.json
+custom.zip
+
+# Черновики и служебные файлы
+_*.ps1
+_*.py
+_*.txt
+*.docx
+*.pdf
+*.7z
+*.zip
+*.rtf
+*.htm
+~$*
+.vercel-site/
+.vercel/
+.vercel-login.log
+.git/

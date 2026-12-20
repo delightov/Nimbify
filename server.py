@@ -177,26 +177,61 @@ _spotify_token = None
 _spotify_token_expiry = 0
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MUSIC_FOLDER = os.path.join(BASE_DIR, 'music')
-LIKES_FILE = os.path.join(BASE_DIR, 'likes.json')
-CACHE_FILE = os.path.join(BASE_DIR, 'metadata_cache.json')
-PLAYLISTS_FILE = os.path.join(BASE_DIR, 'playlists.json')
-PLAY_HISTORY_FILE = os.path.join(BASE_DIR, 'play_history.json')
-CUSTOM_SETTINGS_FILE = os.path.join(BASE_DIR, 'custom_settings.json')
-USERS_FILE = os.path.join(BASE_DIR, 'users.json')
-TRACK_REQUESTS_FILE = os.path.join(BASE_DIR, 'track_requests.json')
-NOW_PLAYING_FILE = os.path.join(BASE_DIR, 'now_playing.json')
-REQUESTS_FOLDER = os.path.join(BASE_DIR, 'track_request_files')
-AVATAR_FOLDER = os.path.join(BASE_DIR, 'avatars')
-LOGO_FOLDER = os.path.join(BASE_DIR, 'logos')
+# На Vercel (serverless) файловая система только для чтения, кроме /tmp, и
+# память не переживает холодные старты. Поэтому «рабочая» папка данных
+# переезжает в /tmp, а эталонные данные из бандла остаются доступны на чтение.
+_VERCEL = bool(os.environ.get('VERCEL')) or bool(os.environ.get('VERCEL_ENV'))
+READ_DIR = BASE_DIR                      # эталон: код, статика, музыка, seed-данные
+DATA_DIR = '/tmp/nimbify' if _VERCEL else BASE_DIR
+if DATA_DIR != BASE_DIR:
+    os.makedirs(DATA_DIR, exist_ok=True)
+MUSIC_FOLDER = os.path.join(READ_DIR, 'music')
+LIKES_FILE = os.path.join(DATA_DIR, 'likes.json')
+CACHE_FILE = os.path.join(DATA_DIR, 'metadata_cache.json')
+PLAYLISTS_FILE = os.path.join(DATA_DIR, 'playlists.json')
+PLAY_HISTORY_FILE = os.path.join(DATA_DIR, 'play_history.json')
+CUSTOM_SETTINGS_FILE = os.path.join(DATA_DIR, 'custom_settings.json')
+USERS_FILE = os.path.join(DATA_DIR, 'users.json')
+TRACK_REQUESTS_FILE = os.path.join(DATA_DIR, 'track_requests.json')
+NOW_PLAYING_FILE = os.path.join(DATA_DIR, 'now_playing.json')
+REQUESTS_FOLDER = os.path.join(DATA_DIR, 'track_request_files')
+AVATAR_FOLDER = os.path.join(DATA_DIR, 'avatars')
+LOGO_FOLDER = os.path.join(DATA_DIR, 'logos')
+
+# На serverless файловые данные — лишь seed из бандла: переносим их в /tmp один
+# раз за жизнь инстанса, дальше сервер читает и пишет уже там.
+def _seed_serverless_data():
+    if DATA_DIR == READ_DIR:
+        return
+    if getattr(_seed_serverless_data, '_done', False):
+        return
+    _seed_serverless_data._done = True
+    for name in ('likes.json', 'metadata_cache.json', 'playlists.json', 'play_history.json',
+                 'custom_settings.json', 'users.json', 'track_requests.json', 'now_playing.json'):
+        src = os.path.join(READ_DIR, name)
+        dst = os.path.join(DATA_DIR, name)
+        if os.path.exists(src) and not os.path.exists(dst):
+            try:
+                with open(src, 'rb') as fsrc, open(dst, 'wb') as fdst:
+                    fdst.write(fsrc.read())
+            except Exception:
+                pass
+
+_seed_serverless_data()
 ALLOWED_EXTENSIONS = {'mp3', 'wav', 'ogg', 'flac', 'm4a', 'webm'}
 AVATAR_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 LOGO_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico'}
 
-os.makedirs(MUSIC_FOLDER, exist_ok=True)
-os.makedirs(REQUESTS_FOLDER, exist_ok=True)
-os.makedirs(AVATAR_FOLDER, exist_ok=True)
-os.makedirs(LOGO_FOLDER, exist_ok=True)
+if _VERCEL:
+    # В бандле Vercel папки music/ нет (2 ГБ аудио туда не едут), а создать её
+    # рядом с кодом нельзя — файловая система только для чтения. Подставляем
+    # пустую папку в /tmp: медиатека пуста, загрузка работает, сервер жив.
+    MUSIC_FOLDER = os.path.join(DATA_DIR, 'music')
+for _folder in (MUSIC_FOLDER, REQUESTS_FOLDER, AVATAR_FOLDER, LOGO_FOLDER):
+    try:
+        os.makedirs(_folder, exist_ok=True)
+    except OSError:
+        pass
 
 likes = set()
 metadata_cache = {}
@@ -680,7 +715,7 @@ _LOCAL_MATCH_CACHE = {}
 _LOCAL_MATCH_TTL = 30
 
 # ---------- Снимок медиатеки (кэш для частых запросов) ----------
-_COVER_FOLDER = os.path.join(BASE_DIR, 'covers')
+_COVER_FOLDER = os.path.join(DATA_DIR, 'covers')
 _TRACK_FIELDS = ('filename', 'title', 'artist', 'album', 'year', 'duration', 'genre', 'addedDate')
 
 
@@ -2373,7 +2408,7 @@ def now_playing_card():
             response.raise_for_status()
             cover = Image.open(io.BytesIO(response.content)).convert('RGB')
             cover.thumbnail((900, 900))
-            cover_path = os.path.join(BASE_DIR, 'now_playing_cover.tmp')
+            cover_path = os.path.join(DATA_DIR, 'now_playing_cover.tmp')
             cover.save(cover_path, 'PNG')
         except Exception:
             cover_path = None
