@@ -73,6 +73,16 @@ public sealed class Track : Observable
 
     [JsonIgnore] public string Display => string.IsNullOrEmpty(Artist) ? Title : $"{Artist} — {Title}";
     [JsonIgnore] public string DurationText => Duration > 0 ? TimeSpan.FromSeconds(Duration).ToString(@"m\:ss") : "";
+
+    private string _rowNumber = "";
+    /// <summary>Номер строки в том списке, где сейчас показан трек.</summary>
+    [JsonIgnore]
+    public string RowNumber
+    {
+        get => _rowNumber;
+        set => Set(ref _rowNumber, value);
+    }
+
     [JsonIgnore] public string HeartIcon => Liked ? "\uEB51" : "\uEB52";
     /// <summary>Счётчик прослушиваний для списков: цифра + подпись, без эмодзи.</summary>
     [JsonIgnore] public string PlayCountText => PlayCount > 0 ? PlayCount.ToString() : "";
@@ -111,7 +121,6 @@ public sealed class Track : Observable
     }
 
     /// <summary>Номер строки в полотне: заполняется при загрузке в список.</summary>
-    [JsonIgnore] public string RowNumber { get; set; } = "";
 
     /// <summary>
     /// Автоматизация и экранные дикторы читают ToString() элемента списка.

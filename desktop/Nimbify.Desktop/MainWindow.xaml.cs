@@ -360,6 +360,32 @@ public partial class MainWindow : Window
         if (view == "library") RefreshFiltered();
         if (view == "playlists") _ = ReloadPlaylistsAsync();
         if (view == "rooms") _ = RefreshRoomsListAsync();
+        RenumberVisibleList(view);
+    }
+
+    /// <summary>
+    /// Номер строки — часть показа, а не свойство трека: один и тот же объект
+    /// виден и в «Медиатеке», и в «Истории», и в избранном. Поэтому номера
+    /// пересчитываются в момент, когда раздел становится видимым, — иначе
+    /// список получал номера из чужой последовательности (в медиатеке
+    /// появлялись 01, 11, 12, 08… — остатки от нумерации истории).
+    /// </summary>
+    private void RenumberVisibleList(string view)
+    {
+        switch (view)
+        {
+            case "library": NumberRows(_filtered); break;
+            case "favorites": NumberRows(_favorites); break;
+            case "playlists": NumberRows(_playlistTracks); break;
+            case "home": NumberRows(_history); break;   // «Слушали недавно» и «История»
+        }
+    }
+
+    /// <summary>Проставляет номера строк для гуттера полотна по порядку списка.</summary>
+    private static void NumberRows(IEnumerable<Track> rows)
+    {
+        var i = 0;
+        foreach (var t in rows) t.RowNumber = (++i).ToString("00");
     }
 
     private void HighlightNav(string view)
@@ -648,32 +674,24 @@ public partial class MainWindow : Window
                 || t.Filename.ToLowerInvariant().Contains(q))
                 _filtered.Add(t);
         }
-        NumberRows(_filtered);
+        // Поиск меняет состав списка на лету — номера должны последовать за ним.
+        if (_currentView == "library") RenumberVisibleList("library");
     }
 
-    /// <summary>
-    /// Проставляет номера строк для гуттера полотна. Номер — часть данных,
-    /// поэтому обновляется вместе с составом списка, а не в шаблоне.
-    /// </summary>
-    private static void NumberRows(IEnumerable<Track> rows)
-    {
-        var i = 0;
-        foreach (var t in rows) t.RowNumber = (++i).ToString("00");
-    }
 
     private void ApplyFavoritesFilter()
     {
         _favorites.Clear();
         foreach (var t in _library.Where(x => x.Liked)) _favorites.Add(t);
-        NumberRows(_favorites);
         StatLiked.Text = _favorites.Count.ToString();
+        if (_currentView == "favorites") RenumberVisibleList("favorites");
     }
 
     private void RebuildHistory()
     {
         _history.Clear();
         foreach (var t in _library.OrderByDescending(x => x.PlayCount).ThenBy(x => x.Title).Take(50)) _history.Add(t);
-        NumberRows(_history);
+        if (_currentView == "home") RenumberVisibleList("home");
     }
 
     private async void LikeButton_Click(object sender, RoutedEventArgs e)
@@ -1243,7 +1261,6 @@ public partial class MainWindow : Window
         var detail = await _api.PlaylistAsync(p.Id);
         _playlistTracks.Clear();
         foreach (var tr in detail.Tracks) _playlistTracks.Add(tr);
-        NumberRows(_playlistTracks);
         PlaylistTitle.Text = (string.IsNullOrEmpty(detail.Name) ? p.Name : detail.Name) + " · " + _playlistTracks.Count;
     }
 

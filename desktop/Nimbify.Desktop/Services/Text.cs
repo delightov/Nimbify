@@ -63,6 +63,23 @@ public static class Icons
 }
 
 /// <summary>true → Visible, false → Collapsed (для колец выбора и подсказок).</summary>
+/// <summary>
+/// Номер строки в гуттере — по позиции в списке, а не хранится в Track.
+/// Раньше RowNumber жил в модели, и один и тот же трек в «Медиатеке» и в
+/// «Истории» показывал номер из того списка, который пронумеровали последним.
+/// </summary>
+public sealed class RowNumberConverter : System.Windows.Data.IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+    {
+        var index = value is int i ? i : -1;
+        return index < 0 ? "" : (index + 1).ToString("00");
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 public sealed class EnergyConverter : System.Windows.Data.IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)

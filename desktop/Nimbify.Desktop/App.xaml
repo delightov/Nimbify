@@ -1,6 +1,7 @@
 <Application x:Class="Nimbify.Desktop.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:svc="clr-namespace:Nimbify.Desktop.Services">
   <Application.Resources>
+    <svc:RowNumberConverter x:Key="RowNumber"/>
     <svc:EnergyConverter x:Key="Energy"/>
     <svc:InitialsConverter x:Key="Initials"/>
     <svc:NavIconConverter x:Key="NavIcon"/>
