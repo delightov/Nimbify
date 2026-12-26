@@ -1,3 +1,6 @@
+# Copyright 2026 Nimbify contributors
+# Licensed under the Apache License, Version 2.0 (see LICENSE).
+# SPDX-License-Identifier: Apache-2.0
 """SQLite-backed room API for Nimbify."""
 import os
 import sqlite3

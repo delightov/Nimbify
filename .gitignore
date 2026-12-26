@@ -55,3 +55,6 @@ TestResults/
 
 # Vercel локальные артефакты (конфиг деплоя — в репозитории)
 .vercel/
+
+.vercel
+.env*
