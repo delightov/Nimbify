@@ -800,9 +800,11 @@ public partial class MainWindow : Window
             UpdatePlayPauseButton();
             return;
         }
-        if (_player.Source is null) { _playback.PlayAt(_playback.CurrentIndex); UpdatePlayPauseButton(); return; }
+        if (_player.Source is null) { _playback.PlayAt(_playback.CurrentIndex); UpdatePlayPauseButton(); UpdateVinylSpin(); return; }
         if (_paused) { _player.Play(); _paused = false; } else { _player.Pause(); _paused = true; }
         UpdatePlayPauseButton();
+        // Пластинка должна реагировать на Play/Pause так же, как кнопка ▶.
+        UpdateVinylSpin();
     }
 
     /// <summary>Готовит локальную копию трека и запускает воспроизведение.</summary>
@@ -816,12 +818,17 @@ public partial class MainWindow : Window
             _player.Play();
             _paused = false;
             UpdatePlayPauseButton();
+            // Воспроизведение реально стартует здесь (после await), поэтому
+            // пластинку нужно запускать именно тут, а не в PlayMedia/TrackChanged:
+            // там _paused ещё true и анимация не стартовала бы.
+            UpdateVinylSpin();
             SetStatus("Играет: " + track.Title);
         }
         catch (Exception ex)
         {
             SetStatus("Не удалось воспроизвести: " + ex.Message);
             UpdatePlayPauseButton();
+            UpdateVinylSpin();
         }
     }
 
@@ -1123,14 +1130,14 @@ public partial class MainWindow : Window
     private async void RoomPause_Click(object sender, RoutedEventArgs e)
     {
         if (_roomSnapshot is null) return;
-        _player.Pause(); _paused = true; UpdatePlayPauseButton();
+        _player.Pause(); _paused = true; UpdatePlayPauseButton(); UpdateVinylSpin();
         await SendPlaybackAsync("paused", _roomSnapshot.Playback.TrackId, (long)_player.Position.TotalMilliseconds);
     }
 
     private async void RoomStop_Click(object sender, RoutedEventArgs e)
     {
         if (_roomSnapshot is null) return;
-        _player.Stop(); _paused = true; UpdatePlayPauseButton();
+        _player.Stop(); _paused = true; UpdatePlayPauseButton(); UpdateVinylSpin();
         await SendPlaybackAsync("stopped", _roomSnapshot.Playback.TrackId, 0);
     }
 
