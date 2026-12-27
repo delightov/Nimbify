@@ -208,6 +208,7 @@
                           </Border>
                         </Grid>
                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12" Margin="0,10,0,2"
+                                   Foreground="{StaticResource Text}"
                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Width="106"/>
                         <StackPanel Orientation="Horizontal">
                           <TextBlock Text="{Binding Artist}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"

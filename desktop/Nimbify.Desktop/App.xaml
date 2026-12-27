@@ -932,6 +932,10 @@
     <Style x:Key="TileItem" TargetType="ListBoxItem" BasedOn="{x:Null}">
       <Setter Property="Padding" Value="0"/>
       <Setter Property="Margin" Value="0"/>
+      <!-- BasedOn={x:Null} отрезает наследование от дефолтного ListBoxItem,
+           поэтому Foreground задаём явно: иначе заголовок карточки новинок
+           получает системный чёрный и сливается со стеклом. -->
+      <Setter Property="Foreground" Value="{StaticResource Text}"/>
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
       <Setter Property="VerticalContentAlignment" Value="Top"/>
       <Setter Property="Template">
