@@ -466,7 +466,13 @@ public partial class MainWindow : Window
     /// <summary>Подгружает обложки пачкой в фоне, не блокируя UI.</summary>
     private Task LoadCoversAsync(IEnumerable<Track> tracks)
     {
-        var pending = tracks.Where(t => t.CoverImage is null && t.CoverUri is not null).Take(80).ToList();
+        // Раньше здесь был .Take(80): сортировка по алфавиту ставила треки с
+        // внешними обложками (iTunes / Deezer CDN) за сотую позицию, и они
+        // никогда не доходили до загрузки — в каталоге оставался серый круг
+        // с буквами, хотя в плеере обложка появлялась (там она грузится
+        // отдельно). Теперь берём все, у кого ещё нет картинки, а загрузчик
+        // сам ограничивает параллельность (SemaphoreSlim 4).
+        var pending = tracks.Where(t => t.CoverImage is null && t.CoverUri is not null).ToList();
         if (pending.Count == 0) return Task.CompletedTask;
         return Task.Run(() =>
         {

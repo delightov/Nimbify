@@ -1,3 +1,5 @@
+using System.Windows.Media;
+
 namespace Nimbify.Desktop.Services;
 
 internal static class Text
@@ -68,6 +70,50 @@ public static class Icons
 /// Раньше RowNumber жил в модели, и один и тот же трек в «Медиатеке» и в
 /// «Истории» показывал номер из того списка, который пронумеровали последним.
 /// </summary>
+/// <summary>
+/// CSS-градиент обложки → кисть WPF.
+///
+/// Часть треков приходит без картинки: сервер генерирует для них цветную
+/// заглушку в виде строки CSS («linear-gradient(135deg, #a9de35, #cfc8ab)»).
+/// Веб рисовал её, а каталог клиента — нет: там был просто серый круг с
+/// буквами. Теперь цветная заглушка выглядит как обложка и не читается
+/// как «сломанная картинка».
+/// </summary>
+public sealed class GradientConverter : System.Windows.Data.IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+    {
+        if (value is not string css || string.IsNullOrWhiteSpace(css)) return null;
+
+        // Достаём все HEX-цвета из строки — направление не критично, важен сам набор.
+        var colors = System.Text.RegularExpressions.Regex
+            .Matches(css, "#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})")
+            .Select(m => m.Value)
+            .Select(hex =>
+            {
+                try { return (Color)ColorConverter.ConvertFromString(hex); }
+                catch { return Colors.Transparent; }
+            })
+            .Where(c => c != Colors.Transparent)
+            .ToList();
+
+        if (colors.Count == 0) return null;
+
+        var brush = new System.Windows.Media.LinearGradientBrush
+        {
+            StartPoint = new System.Windows.Point(0, 0),
+            EndPoint = new System.Windows.Point(1, 1)
+        };
+        for (var i = 0; i < colors.Count; i++)
+            brush.GradientStops.Add(new System.Windows.Media.GradientStop(
+                colors[i], colors.Count == 1 ? 0 : i / (double)(colors.Count - 1)));
+        return brush;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 public sealed class RowNumberConverter : System.Windows.Data.IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)

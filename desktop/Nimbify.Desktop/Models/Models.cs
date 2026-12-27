@@ -60,7 +60,26 @@ public sealed class Track : Observable
 
     [JsonIgnore] public string BaseUrl { get; set; } = "";
     [JsonIgnore] public Uri Uri => _uri ??= new Uri($"{BaseUrl.TrimEnd('/')}/music/{Uri.EscapeDataString(Filename)}");
-    [JsonIgnore] public Uri? CoverUri => string.IsNullOrEmpty(Cover) ? null : new Uri(BaseUrl.TrimEnd('/') + Cover);
+    /// <summary>
+    /// Абсолютный URL обложки. Часть обложек приходит внешним адресом
+    /// (iTunes / Deezer CDN), часть — относительным путём (/covers/…).
+    /// Раньше адрес всегда склеивался с BaseUrl, и для внешних обложек
+    /// получалось «http://серверhttps://cdn…» — Uri-конструктор падал,
+    /// и в каталоге такие треки оставались без картинки, хотя в плеере
+    /// обложка была (там её грузили по прямому адресу).
+    /// </summary>
+    [JsonIgnore]
+    public Uri? CoverUri => string.IsNullOrEmpty(Cover) ? null : ToAbsolute(Cover!);
+
+    private Uri? ToAbsolute(string cover)
+    {
+        if (Uri.TryCreate(cover, UriKind.Absolute, out var absolute) &&
+            (absolute.Scheme == Uri.UriSchemeHttp || absolute.Scheme == Uri.UriSchemeHttps))
+            return absolute;
+        return Uri.TryCreate(BaseUrl.TrimEnd('/') + "/" + cover.TrimStart('/'), UriKind.Absolute, out var rel)
+            ? rel
+            : null;
+    }
     [JsonIgnore] public string Initials => !string.IsNullOrEmpty(CoverInitials) ? CoverInitials! : Subtitle(Artist, Title);
     private System.Windows.Media.ImageSource? _coverImage;
 

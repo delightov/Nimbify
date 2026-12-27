@@ -43,9 +43,9 @@
       <Rectangle x:Name="TintBack">
         <Rectangle.Fill>
           <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#A80B0B0E" Offset="0"/>
-            <GradientStop Color="#8C0B0B0E" Offset="0.45"/>
-            <GradientStop Color="#A00B0B0E" Offset="1"/>
+            <GradientStop Color="#D60B0B0E" Offset="0"/>
+            <GradientStop Color="#C40B0B0E" Offset="0.45"/>
+            <GradientStop Color="#D20B0B0E" Offset="1"/>
           </LinearGradientBrush>
         </Rectangle.Fill>
       </Rectangle>
@@ -297,6 +297,10 @@
                         <Border Grid.Column="1" Width="34" Height="34" CornerRadius="9" Margin="0,0,12,0"
                                 Background="{StaticResource CoverFallback}" VerticalAlignment="Center" ClipToBounds="True">
                           <Grid>
+                            <!-- Цветная заглушка от сервера (CSS-градиент) под буквами:
+                                 у части треков картинки нет вовсе, и без неё строка
+                                 выглядела пустой даже когда в плеере альбом «был». -->
+                            <Rectangle Fill="{Binding CoverGradient, Converter={StaticResource Gradient}}"/>
                             <TextBlock Text="{Binding Initials}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                        FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource FaintBrush}"/>
                             <!-- Настоящая обложка поверх заглушки: пока картинки нет,

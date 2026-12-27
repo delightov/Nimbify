@@ -1,6 +1,7 @@
 <Application x:Class="Nimbify.Desktop.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:svc="clr-namespace:Nimbify.Desktop.Services">
   <Application.Resources>
+    <svc:GradientConverter x:Key="Gradient"/>
     <svc:RowNumberConverter x:Key="RowNumber"/>
     <svc:EnergyConverter x:Key="Energy"/>
     <svc:InitialsConverter x:Key="Initials"/>
@@ -32,9 +33,12 @@
     <SolidColorBrush x:Key="CoverFallback" Color="#2A2A33" Opacity="0.6"/>
     <SolidColorBrush x:Key="Line" Color="#FFFFFF" Opacity="0.10"/>
     <SolidColorBrush x:Key="LineSoft" Color="#FFFFFF" Opacity="0.06"/>
-    <SolidColorBrush x:Key="Text" Color="#F6F6F8"/>
-    <SolidColorBrush x:Key="MutedBrush" Color="#C2C2CE"/>
-    <SolidColorBrush x:Key="FaintBrush" Color="#8E8E9C"/>
+    <SolidColorBrush x:Key="Text" Color="#F8F8FA"/>
+    <!-- Контраст на стекле: вторичный текст почти белый (был #C2C2CE —
+         на акриле читался как выключенный), третичный — заметно светлее
+         прежнего #8E8E9C. -->
+    <SolidColorBrush x:Key="MutedBrush" Color="#DCDCE6"/>
+    <SolidColorBrush x:Key="FaintBrush" Color="#AFAFBD"/>
     <SolidColorBrush x:Key="Accent" Color="#C6F24E"/>
     <SolidColorBrush x:Key="AccentSoft" Color="#E0FA96" Opacity="0.85"/>
     <SolidColorBrush x:Key="OnAccent" Color="#0B0B0E"/>
@@ -186,7 +190,7 @@
 
     <!-- Eyebrow: служебная надпись над заголовком — задаёт «редакционную» подачу -->
     <Style x:Key="Eyebrow" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="FontSize" Value="11"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Foreground" Value="{StaticResource Accent}"/>
       <Setter Property="FontFamily" Value="Consolas"/>
@@ -248,16 +252,19 @@
       <Setter Property="FontFamily" Value="Segoe UI"/>
     </Style>
 
-    <!-- Вторичный текст: подзаголовки, подписи полей -->
+    <!-- Вторичный текст: подзаголовки, подписи полей.
+         Яркость поднята: на стекле (акрил + тинт) тёмно-серый текст
+         растворялся в фоне и читался как «выключенный». -->
     <Style x:Key="Muted" TargetType="TextBlock">
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
       <Setter Property="FontFamily" Value="Segoe UI"/>
     </Style>
 
-    <!-- Метаданные: альбом, дата, счётчик прослушиваний -->
+    <!-- Метаданные: альбом, дата, счётчик прослушиваний.
+         11px было слишком мелко на полупрозрачном фоне — подняли до 12. -->
     <Style x:Key="Caption" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
-      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontSize" Value="12"/>
     </Style>
 
     <!-- Числа: Display-рендеринг и выравнивание цифр, чтобы колонки не «плясали» -->
@@ -979,6 +986,9 @@
         <!-- Миниатюра пластинки: круг, а не квадрат — форма подсказывает «это музыка» -->
         <Grid Grid.Column="1" Width="30" Height="30" VerticalAlignment="Center" Margin="0,0,12,0">
           <Ellipse Fill="{StaticResource CoverFallback}"/>
+          <!-- Цветная заглушка (CSS-градиент от сервера) — иначе у треков без
+               картинки оставался пустой серый кружок. -->
+          <Ellipse Fill="{Binding CoverGradient, Converter={StaticResource Gradient}}"/>
           <TextBlock Text="{Binding Artist, Converter={StaticResource Initials}}"
                      HorizontalAlignment="Center" VerticalAlignment="Center"
                      FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource FaintBrush}"/>

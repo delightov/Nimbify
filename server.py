@@ -2457,6 +2457,70 @@ _RELEASES_CACHE_TTL = 900  # 15 minutes
 _RELEASES_EDITORIAL = [0, 132, 116, 106, 165, 113]
 _RELEASES_PLAYLISTS = [1282495565]  # Radar Weekly (new releases)
 
+# ─── Новинки СНГ ────────────────────────────────────────────────────────────
+# Deezer в РФ не работает, а его редакционные чарты — глобальные: в «Новинках
+# недели» были только зарубежные релизы. Поэтому основной источник для СНГ —
+# Apple Music RSS по нужным странам: он отдаёт альбомы именно этого региона
+# с датой релиза и обложкой, без ключей и авторизации.
+_RELEASES_CIS = ('ru', 'kz', 'by')
+_CIS_FEED_URL = 'https://rss.applemarketingtools.com/api/v2/{cc}/music/most-played/{limit}/albums.json'
+
+def _releases_cis(week_ago, month_ago):
+    """Альбомы из iTunes/Apple Music по странам СНГ.
+
+    Возвращает список словарей в том же формате, что и остальные релизы
+    (id, title, artist, cover, release_date, record_type, source…), только
+    с пометкой source='itunes-cis' — по ней видно происхождение.
+    """
+    import time as _t
+    seen = {}
+    for cc in _RELEASES_CIS:
+        url = _CIS_FEED_URL.format(cc=cc, limit=50)
+        try:
+            resp = requests.get(url, timeout=8, headers={'User-Agent': 'Nimbify/1.0'})
+            if resp.status_code != 200:
+                continue
+            feed = resp.json().get('feed') or {}
+        except Exception:
+            continue
+        for item in (feed.get('results') or []):
+            album_id = item.get('id')
+            if not album_id or album_id in seen:
+                continue
+            rd = None
+            raw = (item.get('releaseDate') or '')[:10]
+            try:
+                rd = datetime.datetime.strptime(raw, '%Y-%m-%d').date()
+            except Exception:
+                pass
+            art = (item.get('artworkUrl100') or '')
+            cover = art.replace('100x100bb', '600x600bb').replace('100x100', '600x600')
+            seen[album_id] = {
+                    'id': album_id,
+                    'title': item.get('name') or 'Unknown',
+                    'artist': item.get('artistName') or 'Unknown',
+                    'artist_id': item.get('artistId'),
+                    'cover': cover or None,
+                    'release_date': raw,
+                    'nb_tracks': None,
+                    'record_type': 'album',
+                    'genre': (item.get('genres') or [{}])[0].get('name') if item.get('genres') else None,
+                    'source': 'itunes-cis',
+                    'country': cc,
+                    'external': True,
+                    '_rd': rd,
+                }
+    fresh, fallback = [], []
+    for it in seen.values():
+        rd = it.pop('_rd', None)
+        if rd and rd >= week_ago:
+            fresh.append((rd, it))
+        elif rd and rd >= month_ago:
+            fallback.append((rd, it))
+    fresh.sort(key=lambda x: x[0], reverse=True)
+    fallback.sort(key=lambda x: x[0], reverse=True)
+    return [it for _, it in fresh], [it for _, it in fallback]
+
 @app.route('/api/releases/week')
 @require_auth
 def releases_week():
@@ -2541,6 +2605,27 @@ def releases_week():
 
     fresh.sort(key=lambda x: x[0], reverse=True)
     fallback.sort(key=lambda x: x[0], reverse=True)
+
+    # Приоритет — СНГ: Deezer в РФ не работает, и его чарты глобальные, поэтому
+    # «Новинки недели» сначала берём из iTunes-фида по RU/KZ/BY. Deezer-результат
+    # добавляется только как добор, если по региону ничего не нашли.
+    cis_fresh, cis_fallback = _releases_cis(week_ago, month_ago)
+    if cis_fresh or cis_fallback:
+        seen_ids = {it['id'] for it in cis_fresh} | {it['id'] for it in cis_fallback}
+        # Доливаем Deezer-хиты в хвост, не дублируя альбомы.
+        cis_fresh += [it for _, it in fresh if it['id'] not in seen_ids][:max(0, 24 - len(cis_fresh))]
+        cis_fallback += [it for _, it in fallback if it['id'] not in seen_ids][:max(0, 24 - len(cis_fallback))]
+        result = {
+            'this_week': cis_fresh[:24],
+            'recent': cis_fallback[:24],
+            'week_ago': week_ago.isoformat(),
+            'region': 'CIS',
+            'checked': len(album_ids) + len(cis_fresh) + len(cis_fallback),
+        }
+        _RELEASES_CACHE['data'] = result
+        _RELEASES_CACHE['ts'] = now
+        return jsonify(result)
+
     if request_error and not fresh:
         return jsonify({'this_week': [], 'recent': [], 'week_ago': week_ago.isoformat(), 'unavailable': True})
     result = {
