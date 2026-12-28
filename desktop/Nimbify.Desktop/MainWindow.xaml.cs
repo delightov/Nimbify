@@ -50,6 +50,7 @@ public partial class MainWindow : Window
     private bool _seeking;
     private bool _restoringWindow;
     private string _accentHex = ThemePalette.DefaultAccent;
+    private string _currentUsername = "";
 
     public MainWindow()
     {
@@ -239,6 +240,7 @@ public partial class MainWindow : Window
     private void ApplyUser(CurrentUser user)
     {
         _loggedIn = true;
+        _currentUsername = user.Username;
         UserLabel.Text = user.Username;
         AuthButton.Visibility = Visibility.Collapsed;
         LogoutButton.Visibility = Visibility.Visible;
@@ -964,7 +966,9 @@ public partial class MainWindow : Window
             _allRooms.AddRange(rooms);
             _roomsView.Clear();
             foreach (var ri in _allRooms) _roomsView.Add(ri);
-            RoomStatus.Text = _roomsView.Count == 0 ? "Публичных комнат нет" : "Публичных комнат: " + _roomsView.Count;
+            RoomStatus.Text = _roomsView.Count == 0 ? "Публичных комнат нет"
+                : _roomsView.Count + " " + Plural(_roomsView.Count, "комната", "комнаты", "комнат");
+            RoomEmpty.Visibility = _roomsView.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         catch (Exception ex) { SetStatus("Комнаты: " + ex.Message); }
     }
@@ -1011,8 +1015,9 @@ public partial class MainWindow : Window
         _roomSnapshot = snap;
         RoomPane.Visibility = Visibility.Visible;
         RoomTitle.Text = snap.Room.Name;
-        RoomSubtitle.Text = "ID: " + snap.Room.Id + "  ·  код приглашения: " + snap.Room.Code + "  ·  владелец: " + snap.Room.OwnerUsername;
-        RoomStatus.Text = "В комнате";
+        RoomSubtitle.Text = "владелец: " + snap.Room.OwnerUsername + "  ·  код приглашения " + snap.Room.Code
+                            + "  ·  " + snap.Members.Count + " " + Plural(snap.Members.Count, "участник", "участника", "участников");
+        RoomStatus.Text = "подключение…";
         RoomList.SelectedItem = null;
         _settings.LastRoomId = snap.Room.Id; _settings.Save();
 
@@ -1030,25 +1035,62 @@ public partial class MainWindow : Window
         if (_roomSnapshot?.Room.Id != snap.Room.Id && RoomPane.Visibility != Visibility.Visible) return;
         _roomSnapshot = snap;
         RoomTitle.Text = snap.Room.Name;
-        RoomSubtitle.Text = "ID: " + snap.Room.Id + "  ·  код: " + snap.Room.Code + "  ·  владелец: " + snap.Room.OwnerUsername;
-        RoomStatus.Text = _roomSync?.RealtimeConnected == true ? "🟢 синхронизировано" : "🟡 опрос";
+        RoomSubtitle.Text = "владелец: " + snap.Room.OwnerUsername + "  ·  код приглашения " + snap.Room.Code
+                            + "  ·  " + snap.Members.Count + " " + Plural(snap.Members.Count, "участник", "участника", "участников");
+        RoomStatus.Text = _roomSync?.RealtimeConnected == true ? "на связи" : "опрос";
+
+        // Кнопки управления воспроизведением доступны только владельцу —
+        // сервер отвечает 403 остальным. Гаснет и подсказка, чтобы не жать впустую.
+        var isOwner = string.Equals(snap.Room.OwnerUsername, _currentUsername, StringComparison.OrdinalIgnoreCase);
+        RoomOwnerHint.Visibility = isOwner ? Visibility.Collapsed : Visibility.Visible;
 
         _roomMembers.Clear();
-        foreach (var m in snap.Members) _roomMembers.Add(m);
+        foreach (var m in snap.Members.OrderByDescending(x => x.Role == "owner").ThenBy(x => x.Username))
+            _roomMembers.Add(m);
 
         _roomQueue.Clear();
         foreach (var q in snap.Queue.OrderBy(x => x.Position))
         {
             var t = _library.FirstOrDefault(x => x.Filename == q.TrackId);
-            q.Display = (t?.Display ?? q.TrackId) + (string.IsNullOrEmpty(q.AddedBy) ? "" : "  ·  " + q.AddedBy);
+            q.Display = t?.Display ?? q.TrackId;
             _roomQueue.Add(q);
         }
+        UpdateRoomButtons(isOwner);
 
         var pb = snap.Playback;
         var current = pb.TrackId is null ? null : _library.FirstOrDefault(x => x.Filename == pb.TrackId);
         RoomNowPlaying.Text = current is null ? (pb.TrackId ?? "Ничего не играет") : current.Display;
         var secs = TimeSpan.FromMilliseconds(pb.EffectivePositionMs()).ToString(@"m\:ss");
-        RoomPlaybackInfo.Text = "Статус: " + pb.Status + " · " + secs + " · версия очереди " + snap.Room.QueueVersion;
+        RoomPlaybackInfo.Text = PlaybackLabel(pb.Status) + " · " + secs;
+    }
+
+    /// <summary>
+    /// Кнопки комнаты: управлять воспроизведением и очередью может только владелец
+    /// (сервер вернёт 403 остальным), «Убрать из очереди» — ещё и при выбранной строке.
+    /// </summary>
+    private void UpdateRoomButtons(bool isOwner)
+    {
+        RoomPlayBtn.IsEnabled = RoomPauseBtn.IsEnabled = RoomStopBtn.IsEnabled = isOwner;
+        AddToQueueBtn.IsEnabled = isOwner;
+        RemoveFromQueueBtn.IsEnabled = isOwner && RoomQueue.SelectedItem is QueueItem;
+    }
+
+    /// <summary>Технический статус сервера → человеческая подпись.</summary>
+    private static string PlaybackLabel(string status) => status switch
+    {
+        "playing" => "Играет",
+        "paused" => "На паузе",
+        _ => "Остановлено",
+    };
+
+    /// <summary>Русское склонение: 1 комната, 2 комнаты, 5 комнат.</summary>
+    private static string Plural(int n, string one, string few, string many)
+    {
+        var m100 = n % 100; var m10 = n % 10;
+        if (m100 >= 11 && m100 <= 14) return many;
+        if (m10 == 1) return one;
+        if (m10 >= 2 && m10 <= 4) return few;
+        return many;
     }
 
     private async void AddToQueue_Click(object sender, RoutedEventArgs e)
@@ -1118,13 +1160,17 @@ public partial class MainWindow : Window
     private async void RoomPlay_Click(object sender, RoutedEventArgs e)
     {
         if (_roomSnapshot is null) return;
-        var next = _roomSnapshot.Queue.OrderBy(x => x.Position).FirstOrDefault();
-        var trackId = next?.TrackId;
+        // Продолжаем текущий трек, если он есть в очереди; иначе берём первый.
+        var queue = _roomSnapshot.Queue.OrderBy(x => x.Position).ToList();
+        var currentId = _roomSnapshot.Playback.TrackId;
+        var pick = queue.FirstOrDefault(x => x.TrackId == currentId) ?? queue.FirstOrDefault();
+        var trackId = pick?.TrackId;
         var track = trackId is null ? null : _library.FirstOrDefault(x => x.Filename == trackId);
         if (track is null && _library.Count > 0) { track = _library[0]; trackId = track.Filename; }
         if (track is null) { SetStatus("В медиатеке нет треков."); return; }
         _playback.PlaySingle(track);
-        await SendPlaybackAsync("playing", trackId, 0);
+        var startMs = currentId == trackId ? (long)_player.Position.TotalMilliseconds : 0;
+        await SendPlaybackAsync("playing", trackId, startMs);
     }
 
     private async void RoomPause_Click(object sender, RoutedEventArgs e)
@@ -1168,6 +1214,24 @@ public partial class MainWindow : Window
         LeaveRoomUiSilently();
     }
 
+    private void RoomQueue_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_roomSnapshot is null) return;
+        var isOwner = string.Equals(_roomSnapshot.Room.OwnerUsername, _currentUsername, StringComparison.OrdinalIgnoreCase);
+        UpdateRoomButtons(isOwner);
+    }
+
+    private void CopyRoomCode_Click(object sender, RoutedEventArgs e)
+    {
+        if (_roomSnapshot is null) return;
+        try
+        {
+            Clipboard.SetText(_roomSnapshot.Room.Code);
+            SetStatus("Код приглашения скопирован: " + _roomSnapshot.Room.Code);
+        }
+        catch { SetStatus("Не удалось скопировать код."); }
+    }
+
     private void LeaveRoomUiSilently()
     {
         _roomSync?.Stop(); _roomSync = null;
@@ -1176,6 +1240,7 @@ public partial class MainWindow : Window
         _roomQueue.Clear(); _roomMembers.Clear();
         RoomNowPlaying.Text = "Ничего не играет";
         RoomPlaybackInfo.Text = "";
+        RoomOwnerHint.Visibility = Visibility.Collapsed;
     }
 
     // ================= playlists =================

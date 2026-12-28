@@ -455,8 +455,38 @@
                   </StackPanel>
                 </Border>
               </StackPanel>
-              <ListBox x:Name="RoomList" SelectionChanged="RoomList_SelectionChanged" Background="Transparent"
-                       ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+              <Grid>
+                <ListBox x:Name="RoomList" SelectionChanged="RoomList_SelectionChanged" Background="Transparent"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,6,0,6" ToolTip="{Binding Display}">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="28"/>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding VisibilityGlyph}" FontFamily="Segoe Fluent Icons"
+                                   FontSize="13" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Margin="6,0,8,0">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"
+                                     Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis">
+                            <Run Text="{Binding MembersLabel, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding OwnerLabel, Mode=OneWay}"/>
+                          </TextBlock>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                          <TextBlock Text="{Binding CodeLabel}" FontFamily="Consolas" FontSize="11"
+                                     Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/>
+                          <TextBlock Text="{Binding VisibilityLabel}" Style="{StaticResource Caption}" HorizontalAlignment="Right"/>
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="RoomEmpty" Style="{StaticResource EmptyState}" Visibility="Collapsed"
+                           Text="Публичных комнат пока нет. Создайте свою — её увидят все, кто открыл раздел."/>
+              </Grid>
             </DockPanel>
 
             <Grid Grid.Column="1" x:Name="RoomPane" Visibility="Collapsed">
@@ -484,13 +514,58 @@
                 <StackPanel Margin="0,0,9,0">
                   <TextBlock Text="ОЧЕРЕДЬ" Style="{StaticResource Eyebrow}" Foreground="{StaticResource MutedBrush}"/>
                   <Border Style="{StaticResource Glass}" Padding="10,6" Margin="0,8,0,0">
-                    <ListBox x:Name="RoomQueue" Height="170" ItemTemplate="{StaticResource TrackRow}" Background="Transparent"/>
+                    <Grid>
+                      <ListBox x:Name="RoomQueue" Height="170" Background="Transparent"
+                               SelectionChanged="RoomQueue_SelectionChanged"
+                               ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                          <DataTemplate>
+                            <Grid Margin="0,4,0,4" ToolTip="{Binding Display}">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="26"/>
+                                <ColumnDefinition Width="*"/>
+                              </Grid.ColumnDefinitions>
+                              <TextBlock Grid.Column="0" Text="{Binding Number}" Style="{StaticResource Gutter}"
+                                         VerticalAlignment="Center"/>
+                              <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding Display}" FontSize="13" Foreground="{StaticResource Text}"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding AddedByLabel}" Style="{StaticResource Caption}"
+                                           Visibility="{Binding HasAddedBy, Converter={StaticResource BoolToVisible}}"/>
+                              </StackPanel>
+                            </Grid>
+                          </DataTemplate>
+                        </ListBox.ItemTemplate>
+                      </ListBox>
+                      <TextBlock Style="{StaticResource EmptyState}" Text="Очередь пуста. Выберите трек ниже и нажмите «Добавить»."
+                                 Visibility="{Binding HasItems, ElementName=RoomQueue, Converter={StaticResource EmptyToVisible}}"/>
+                    </Grid>
                   </Border>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Margin="9,0,0,0">
                   <TextBlock Text="УЧАСТНИКИ" Style="{StaticResource Eyebrow}" Foreground="{StaticResource MutedBrush}"/>
                   <Border Style="{StaticResource Glass}" Padding="10,6" Margin="0,8,0,0">
-                    <ListBox x:Name="RoomMembers" Height="170" Background="Transparent"/>
+                    <ListBox x:Name="RoomMembers" Height="170" Background="Transparent"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate>
+                          <Grid Margin="0,4,0,4">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="24"/>
+                              <ColumnDefinition Width="*"/>
+                              <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons"
+                                       FontSize="12" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Username}" FontSize="13"
+                                       Foreground="{StaticResource Text}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Column="2" Text="{Binding RoleLabel}" Style="{StaticResource Caption}"
+                                       VerticalAlignment="Center"/>
+                          </Grid>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
                   </Border>
                 </StackPanel>
               </Grid>
@@ -503,15 +578,19 @@
                   <TextBlock x:Name="RoomPlaybackInfo" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
                   <DockPanel Margin="0,14,0,0">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                      <Button Content="Играть" Style="{StaticResource AccentButton}" Click="RoomPlay_Click" Margin="0,0,6,0"/>
-                      <Button Content="Пауза" Style="{StaticResource GlassButton}" Click="RoomPause_Click" Margin="0,0,6,0"/>
-                      <Button Content="Стоп" Style="{StaticResource GlassButton}" Click="RoomStop_Click"/>
+                      <Button x:Name="RoomPlayBtn" Content="Играть" Style="{StaticResource AccentButton}" Click="RoomPlay_Click" Margin="0,0,6,0"/>
+                      <Button x:Name="RoomPauseBtn" Content="Пауза" Style="{StaticResource GlassButton}" Click="RoomPause_Click" Margin="0,0,6,0"/>
+                      <Button x:Name="RoomStopBtn" Content="Стоп" Style="{StaticResource GlassButton}" Click="RoomStop_Click"/>
                     </StackPanel>
+                    <TextBlock x:Name="RoomOwnerHint" Text="Воспроизведением управляет владелец комнаты"
+                               Style="{StaticResource Caption}" VerticalAlignment="Center" Visibility="Collapsed"/>
                     <ComboBox x:Name="RoomTrackPicker" Width="240" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                   </DockPanel>
                   <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                    <Button Content="Добавить в очередь" Style="{StaticResource GlassButton}" Click="AddToQueue_Click" Margin="0,0,6,0"/>
-                    <Button Content="Убрать из очереди" Style="{StaticResource GlassButton}" Click="RemoveFromQueue_Click"/>
+                    <Button x:Name="AddToQueueBtn" Content="Добавить в очередь" Style="{StaticResource GlassButton}" Click="AddToQueue_Click" Margin="0,0,6,0"/>
+                    <Button x:Name="RemoveFromQueueBtn" Content="Убрать из очереди" Style="{StaticResource GlassButton}" Click="RemoveFromQueue_Click"/>
+                    <Button Content="Копировать код" Style="{StaticResource GlassButton}" Click="CopyRoomCode_Click" Margin="6,0,0,0"
+                            ToolTip="Скопировать код приглашения в буфер обмена"/>
                   </StackPanel>
                 </StackPanel>
               </Border>

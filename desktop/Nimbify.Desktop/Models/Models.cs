@@ -155,7 +155,11 @@ public sealed class RoomMember
     [JsonPropertyName("username")] public string Username { get; set; } = "";
     [JsonPropertyName("role")] public string Role { get; set; } = "listener";
     [JsonPropertyName("last_seen_at")] public long LastSeenAt { get; set; }
-    public string Display => Role == "owner" ? "★ " + Username : Username;
+    public bool IsOwner => Role == "owner";
+    /// <summary>Глиф короны (Segoe Fluent Icons) вместо эмодзи.</summary>
+    public string Glyph => IsOwner ? "\uE735" : "\uE77B";
+    public string RoleLabel => IsOwner ? "владелец" : "слушатель";
+    public string Display => IsOwner ? "\u2605 " + Username : Username;
 
     public override string ToString() => Display;
 }
@@ -175,6 +179,22 @@ public sealed class RoomInfo
     // не содержит цветных эмодзи, и 🌐/🔒 рисовались пустым квадратом.
     public string Display => (IsPublic == 1 ? "\uE774 " : "\uE72E ") + Name + " · " + Code + (MemberCount > 0 ? "  (" + MemberCount + ")" : "");
 
+    // --- поля для карточки в списке комнат (ItemTemplate) ---
+    public string VisibilityGlyph => IsPublic == 1 ? "\uE774" : "\uE72E";
+    public string VisibilityLabel => IsPublic == 1 ? "публичная" : "по приглашению";
+    public string MembersLabel => MemberCount + " " + Plural(MemberCount, "участник", "участника", "участников");
+    public string OwnerLabel => "владелец: " + OwnerUsername;
+    public string CodeLabel => "код " + Code;
+
+    private static string Plural(int n, string one, string few, string many)
+    {
+        var m100 = n % 100; var m10 = n % 10;
+        if (m100 >= 11 && m100 <= 14) return many;
+        if (m10 == 1) return one;
+        if (m10 >= 2 && m10 <= 4) return few;
+        return many;
+    }
+
     /// <summary>
     /// Без этого ListBox рисовал имя типа: «Nimbify.Desktop.Models.RoomInfo».
     /// Список без ItemTemplate показывает ToString(), а не Display.
@@ -189,6 +209,11 @@ public sealed class QueueItem
     [JsonPropertyName("position")] public int Position { get; set; }
     [JsonPropertyName("added_by")] public string AddedBy { get; set; } = "";
     public string Display { get; set; } = "";
+    /// <summary>Номер в очереди: 01, 02… (Position с сервера 0-based).</summary>
+    public string Number => (Position + 1).ToString("00");
+    /// <summary>«добавил uidemo» — пустая строка, если автор не пришёл.</summary>
+    public string AddedByLabel => string.IsNullOrWhiteSpace(AddedBy) ? "" : "добавил " + AddedBy;
+    public bool HasAddedBy => !string.IsNullOrWhiteSpace(AddedBy);
     public override string ToString() => Display;
 }
 

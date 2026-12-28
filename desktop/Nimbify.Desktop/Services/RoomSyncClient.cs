@@ -70,7 +70,7 @@ public sealed class RoomSyncClient : IDisposable
             catch (Exception ex)
             {
                 _realtime = false;
-                StatusChanged?.Invoke("🟡 опрос — WS недоступен (" + Describe(ex) + ")");
+                StatusChanged?.Invoke("опрос — нет живого соединения (" + Describe(ex) + ")");
             }
 
             if (ct.IsCancellationRequested) return;
@@ -82,7 +82,7 @@ public sealed class RoomSyncClient : IDisposable
     {
         using var ws = await _api.OpenRoomSocketAsync(roomId, ct).ConfigureAwait(false);
         _realtime = true;
-        StatusChanged?.Invoke("🟢 синхронизировано");
+        StatusChanged?.Invoke("на связи");
 
         var buffer = new byte[16 * 1024];
         var pending = new MemoryStream();
@@ -96,7 +96,7 @@ public sealed class RoomSyncClient : IDisposable
                 if (result.MessageType == WebSocketMessageType.Close)
                 {
                     _realtime = false;
-                    StatusChanged?.Invoke("🟡 WS закрыт сервером ("
+                    StatusChanged?.Invoke("соединение закрыто сервером ("
                         + (result.CloseStatusDescription ?? result.CloseStatus?.ToString() ?? "?") + ")");
                     return;
                 }
@@ -127,7 +127,7 @@ public sealed class RoomSyncClient : IDisposable
         {
             case "snapshot" when msg.Snapshot is not null:
                 LastUpdateUtc = DateTime.UtcNow;
-                StatusChanged?.Invoke("🟢 синхронизировано " + LastUpdateUtc.ToLocalTime().ToString("HH:mm:ss"));
+                StatusChanged?.Invoke("на связи · " + LastUpdateUtc.ToLocalTime().ToString("HH:mm:ss"));
                 SnapshotReceived?.Invoke(msg.Snapshot);
                 break;
             case "heartbeat_ack":
@@ -176,7 +176,7 @@ public sealed class RoomSyncClient : IDisposable
         {
             var snap = await _api.GetRoomAsync(roomId, ct).ConfigureAwait(false);
             LastUpdateUtc = DateTime.UtcNow;
-            StatusChanged?.Invoke("🟡 опрос " + LastUpdateUtc.ToLocalTime().ToString("HH:mm:ss"));
+            StatusChanged?.Invoke("опрос · " + LastUpdateUtc.ToLocalTime().ToString("HH:mm:ss"));
             SnapshotReceived?.Invoke(snap);
         }
         catch (OperationCanceledException) { throw; }
